@@ -2,8 +2,8 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
   <!-- Primary SEO Meta Tags -->
   <title>Hallway — Fast, Encrypted Local Wi-Fi & Hotspot File Sharing</title>
   <meta name="title" content="Hallway — Fast, Encrypted Local Wi-Fi & Hotspot File Sharing" />
@@ -12,6 +12,8 @@
   <meta name="author" content="Rahul Puri (@purirahull)" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="canonical" href="https://purirahull.github.io/hallway/" />
 
   <!-- Open Graph / Facebook -->
@@ -19,7 +21,7 @@
   <meta property="og:url" content="https://purirahull.github.io/hallway/" />
   <meta property="og:title" content="Hallway — Fast, Encrypted Local Wi-Fi & Hotspot File Sharing" />
   <meta property="og:description" content="Direct browser-to-browser file transfer over your local Wi-Fi or mobile hotspot. No servers, no file size caps, instant QR code pairing, and live media playback." />
-  <meta property="og:image" content="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='630' viewBox='0 0 1200 630'%3E%3Crect width='1200' height='630' fill='%2309090b'/%3E%3Ccircle cx='600' cy='315' r='220' fill='%2306b6d4' fill-opacity='0.12'/%3E%3Ctext x='600' y='300' font-family='sans-serif' font-size='72' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EHallway%3C/text%3E%3Ctext x='600' y='365' font-family='sans-serif' font-size='30' fill='%2322d3ee' text-anchor='middle'%3EEncrypted Local Wi-Fi %26 Hotspot File Sharing%3C/text%3E%3C/svg%3E" />
+  <meta property="og:image" content="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='630' viewBox='0 0 1200 630'%3E%3Crect width='1200' height='630' fill='%2309090b'/%3E%3Ccircle cx='600' cy='315' r='220' fill='%2306b6d4' fill-opacity='0.14'/%3E%3Ctext x='600' y='300' font-family='sans-serif' font-size='72' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EHallway%3C/text%3E%3Ctext x='600' y='365' font-family='sans-serif' font-size='30' fill='%2322d3ee' text-anchor='middle'%3EEncrypted Local Wi-Fi %26 Hotspot File Sharing%3C/text%3E%3C/svg%3E" />
 
   <!-- Twitter -->
   <meta property="twitter:card" content="summary_large_image" />
@@ -57,10 +59,10 @@
   }
   </script>
 
-  <!-- Fonts: Inter & JetBrains Mono -->
+  <!-- Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -70,683 +72,827 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
           },
           colors: {
             obsidian: '#09090b',
-            surface: '#111114',
-            elevated: '#18181c',
+            surface: '#111115',
+            elevated: '#18181d',
           },
-          animation: {
-            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-            'radar': 'radar 2.5s linear infinite',
-          },
-          keyframes: {
-            radar: {
-              '0%': { transform: 'scale(0.85)', opacity: '0.75' },
-              '100%': { transform: 'scale(2.1)', opacity: '0' },
-            }
+          transitionTimingFunction: {
+            spring: 'cubic-bezier(0.22, 1, 0.36, 1)',
           }
         }
       }
     };
   </script>
 
-  <!-- Libraries via CDN: PeerJS (Signaling), QRCodeJS (Generator), HTML5-QRCode (Camera Scanner), Lucide Icons -->
+  <!-- Libraries via CDN: PeerJS, QRCode.js, jsQR, Lucide Icons -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
-    /* Custom subtle glassmorphism & scrollbars */
-    body {
-      background-color: #09090b;
-      color: #f4f4f5;
-      font-family: 'Inter', sans-serif;
-      overflow-x: hidden;
-      -webkit-tap-highlight-color: transparent;
+    :root {
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
     }
 
-    .glass-panel {
-      background: rgba(17, 17, 20, 0.78);
+    html, body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+      max-width: 100vw;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* Glassmorphic surfaces */
+    .glass-bar {
+      background: rgba(9, 9, 11, 0.84);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .bento-card {
+      background: linear-gradient(180deg, rgba(22, 22, 27, 0.82) 0%, rgba(15, 15, 19, 0.9) 100%);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
     }
 
-    .glass-card {
-      background: rgba(24, 24, 28, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    .file-item-card {
+      background: rgba(24, 24, 30, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease;
     }
 
-    .glass-card:hover {
-      border-color: rgba(34, 211, 238, 0.35);
-      background: rgba(24, 24, 28, 0.9);
+    @media (hover: hover) {
+      .file-item-card:hover {
+        border-color: rgba(34, 211, 238, 0.35);
+        background: rgba(28, 28, 35, 0.95);
+      }
     }
 
-    /* Ambient top radial glow */
-    .ambient-glow {
-      background: radial-gradient(circle at 50% -10%, rgba(6, 182, 212, 0.16), rgba(99, 102, 241, 0.06) 40%, transparent 70%);
+    /* Ambient top glow */
+    .ambient-mesh {
+      background:
+        radial-gradient(ellipse 75% 40% at 50% -5%, rgba(6, 182, 212, 0.16), transparent 70%),
+        radial-gradient(ellipse 50% 35% at 85% 15%, rgba(99, 102, 241, 0.09), transparent 70%);
     }
 
-    /* QR Code container white padding wrapper for effortless scanning */
-    #qrcode-container img, #qrcode-container canvas,
-    #offline-qr-output img, #offline-qr-output canvas {
+    /* QR Code framing */
+    #qrcode-container img,
+    #qrcode-container canvas,
+    #offline-qr-output img,
+    #offline-qr-output canvas {
+      display: block;
       margin: 0 auto;
       border-radius: 0.5rem;
     }
 
+    /* Bottom nav safe padding */
+    .mobile-bottom-nav {
+      padding-bottom: calc(0.5rem + var(--safe-bottom));
+    }
+
+    .main-scroll-pad {
+      padding-bottom: calc(6.25rem + var(--safe-bottom));
+    }
+
+    @media (min-width: 1024px) {
+      .main-scroll-pad {
+        padding-bottom: 2.5rem;
+      }
+    }
+
+    /* Smooth tab panel entrance on mobile */
+    @keyframes panelFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .mobile-panel-active {
+      animation: panelFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Scanner sweep laser */
+    @keyframes scanSweep {
+      0%, 100% { top: 12%; }
+      50% { top: 84%; }
+    }
+
+    .scanner-laser {
+      animation: scanSweep 2.4s ease-in-out infinite;
+    }
+
     /* Custom Scrollbar */
     ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
     }
     ::-webkit-scrollbar-track {
-      background: #09090b;
+      background: transparent;
     }
     ::-webkit-scrollbar-thumb {
       background: #27272a;
       border-radius: 9999px;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #3f3f46;
-    }
-
-    /* HTML5 QR Scanner video styling */
-    #qr-reader video {
-      border-radius: 0.75rem !important;
-      object-fit: cover !important;
-    }
-    #qr-reader {
-      border: none !important;
-    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between selection:bg-cyan-500/30 selection:text-cyan-200">
-  
-  <!-- Ambient Glow Background -->
-  <div class="fixed inset-0 ambient-glow pointer-events-none z-0"></div>
+<body class="min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
 
-  <!-- Toast Notification Container (No alert() used anywhere) -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <!-- Ambient Background -->
+  <div class="fixed inset-0 ambient-mesh pointer-events-none z-0"></div>
 
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-30 glass-panel border-b border-zinc-800/80">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <!-- Brand Logo -->
-      <div class="flex items-center gap-3">
-        <div class="relative flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-600 shadow-lg shadow-cyan-500/20">
+  <!-- Dynamic Floating Toast Notifications (Above mobile bottom nav on mobile, bottom-right on desktop) -->
+  <div
+    id="toast-container"
+    aria-live="polite"
+    class="fixed left-4 right-4 sm:left-auto sm:right-6 bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"
+  ></div>
+
+  <!-- ===================================================================== -->
+  <!-- COMPACT SINGLE-ROW STICKY GLASSMORPHIC HEADER                         -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 glass-bar border-b border-zinc-800/80 pt-[env(safe-area-inset-top,0px)]">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
           <i data-lucide="radio" class="w-5 h-5 text-zinc-950 stroke-[2.5]"></i>
         </div>
-        <div>
+        <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="font-bold text-lg tracking-tight text-white">Hallway</span>
-            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="font-extrabold text-base sm:text-lg tracking-tight text-white">Hallway</span>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">
               P2P LAN
             </span>
           </div>
-          <p class="text-[11px] text-zinc-400 hidden sm:block">Zero-cloud local Wi-Fi &amp; hotspot transfer</p>
+          <p class="text-[11px] text-zinc-400 hidden md:block truncate">Encrypted Local Wi-Fi &amp; Hotspot File Drop</p>
         </div>
       </div>
 
-      <!-- Center / Right Controls -->
-      <div class="flex items-center gap-1.5 sm:gap-2.5">
-        <!-- Star on GitHub CTA -->
+      <!-- Right Compact Status & Action Pills -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Live Connection Status Pill -->
+        <button
+          onclick="switchMobileTab('connect')"
+          id="header-status-pill"
+          class="min-h-[36px] sm:min-h-[38px] inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-zinc-900 border border-zinc-800 text-zinc-300 active:scale-95 transition"
+          title="Connection status"
+        >
+          <span id="header-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+          <span id="header-status-text" class="max-w-[84px] sm:max-w-none truncate">Waiting</span>
+        </button>
+
+        <!-- Hotspot Speed Guide Icon Button -->
+        <button
+          onclick="openModal('hotspot-modal')"
+          class="w-9 h-9 sm:w-auto sm:px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-cyan-300 flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer"
+          title="Hotspot Boost Speed Tips"
+          aria-label="Hotspot Speed Tips"
+        >
+          <i data-lucide="zap" class="w-4 h-4 text-cyan-400"></i>
+          <span class="hidden lg:inline text-xs font-medium">Hotspot</span>
+        </button>
+
+        <!-- Star on GitHub -->
         <a
           href="https://github.com/purirahull/hallway"
           target="_blank"
           rel="noopener noreferrer"
-          class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700/80 hover:border-zinc-500 transition group"
+          class="w-9 h-9 sm:w-auto sm:px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 flex items-center justify-center gap-1.5 active:scale-95 transition"
           title="Star purirahull/hallway on GitHub"
+          aria-label="Star on GitHub"
         >
-          <svg class="w-3.5 h-3.5 text-zinc-300 group-hover:text-white fill-current" viewBox="0 0 24 24" aria-hidden="true">
+          <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
             <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
           </svg>
-          <span class="hidden lg:inline">Star</span>
-          <i data-lucide="star" class="w-3 h-3 text-amber-400 fill-amber-400"></i>
+          <span class="hidden md:inline text-xs font-semibold">Star</span>
         </a>
 
-        <!-- Buy Me a Coffee CTA -->
+        <!-- Buy Me a Coffee -->
         <a
           href="https://buymeacoffee.com/rahulcodess"
           target="_blank"
           rel="noopener noreferrer"
-          class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/35 hover:border-amber-400/60 transition"
-          title="Support the creator on Buy Me a Coffee"
+          class="w-9 h-9 sm:w-auto sm:px-3 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/35 text-amber-300 flex items-center justify-center gap-1.5 active:scale-95 transition"
+          title="Buy Me a Coffee"
+          aria-label="Buy Me a Coffee"
         >
-          <i data-lucide="coffee" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span class="hidden xl:inline">Buy Me a Coffee</span>
+          <i data-lucide="coffee" class="w-4 h-4 text-amber-400 shrink-0"></i>
+          <span class="hidden xl:inline text-xs font-semibold">Support</span>
         </a>
-
-        <!-- Hotspot Boost Guide Button -->
-        <button onclick="openModal('hotspot-modal')" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/25 transition cursor-pointer" title="Maximize transfer speed with Mobile Hotspot">
-          <i data-lucide="zap" class="w-3.5 h-3.5 text-cyan-400"></i>
-          <span class="hidden md:inline">Hotspot Boost</span>
-        </button>
-
-        <!-- Offline Hotspot Mode Toggle -->
-        <button onclick="openModal('offline-modal')" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium bg-zinc-800/90 hover:bg-zinc-700/80 text-zinc-200 border border-zinc-700/70 transition cursor-pointer" title="Pair devices over a hotspot with zero internet access">
-          <i data-lucide="wifi-off" class="w-3.5 h-3.5 text-cyan-400"></i>
-          <span class="hidden sm:inline">Offline Mode</span>
-        </button>
-
-        <!-- Device Identity Pill -->
-        <button onclick="editNickname()" class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition cursor-pointer group" title="Click to customize your device nickname">
-          <div class="w-2 h-2 rounded-full bg-cyan-400"></div>
-          <span id="my-nickname-display" class="text-xs font-medium text-zinc-200 max-w-[90px] sm:max-w-[140px] truncate">Loading...</span>
-          <i data-lucide="pencil" class="w-3 h-3 text-zinc-500 group-hover:text-zinc-300"></i>
-        </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6">
-    
-    <!-- Security & Network Telemetry Bar -->
-    <section class="glass-panel rounded-2xl p-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3 text-xs">
-      <div class="flex flex-wrap items-center gap-3 sm:gap-5">
-        <!-- Encryption Status -->
-        <div class="flex items-center gap-2 text-emerald-400">
-          <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
-          <span class="font-medium">DTLS 1.3 End-to-End Encrypted</span>
-        </div>
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE (Mobile Tabbed Views / Desktop 2-Column Bento Grid)    -->
+  <!-- ===================================================================== -->
+  <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 pt-4 sm:pt-7 main-scroll-pad">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
 
-        <!-- Network Path Indicator -->
-        <div class="flex items-center gap-2 text-zinc-400">
-          <i data-lucide="network" class="w-4 h-4 text-cyan-400 shrink-0"></i>
-          <span>Route: <strong id="network-route-label" class="text-zinc-200 font-mono">Waiting for peer</strong></span>
-        </div>
-      </div>
-
-      <!-- SAS Verification Fingerprint (Visible when connected) -->
-      <div id="sas-security-badge" class="hidden items-center gap-2.5 px-3 py-1.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30">
-        <span class="text-zinc-400">Verify Match:</span>
-        <span id="sas-emojis" class="text-sm tracking-widest font-semibold text-white">🔐 🚀 ⚡ 🛰️</span>
-        <span id="sas-pin" class="font-mono text-xs px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">#0000</span>
-      </div>
-
-      <!-- Room PIN Lock Control -->
-      <div class="flex items-center gap-2">
-        <button id="pin-lock-btn" onclick="toggleRoomPinModal()" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 border border-zinc-700/60 transition cursor-pointer">
-          <i id="pin-lock-icon" data-lucide="unlock" class="w-3.5 h-3.5 text-zinc-400"></i>
-          <span id="pin-lock-label">No Room PIN</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- Primary Grid: Left = Connection & QR Pairing | Right = File Dropzone & Shared Stream -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      
-      <!-- LEFT COLUMN (5 cols): Quick Connect & QR Code Hub -->
+      <!-- =================================================================== -->
+      <!-- LEFT COLUMN (Desktop 5 cols): CONNECT PANEL + SECURITY PANEL        -->
+      <!-- =================================================================== -->
       <div class="lg:col-span-5 flex flex-col gap-5">
-        
-        <!-- Connection Card -->
-        <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col gap-5">
-          <div class="flex items-center justify-between">
-            <div>
-              <h1 class="text-base sm:text-lg font-semibold text-white">Quick Pair Device</h1>
-              <p class="text-xs text-zinc-400 mt-0.5">Scan QR or enter room code on your other device</p>
-            </div>
-            <span id="connection-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">
-              <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-              <span id="status-text">Initializing</span>
-            </span>
+
+        <!-- TAB 1 (Mobile): CONNECT & QR PAIRING CARD -->
+        <section id="panel-connect" data-mobile-tab="connect" class="bento-card rounded-3xl p-4 sm:p-6 flex flex-col gap-4 sm:gap-5">
+          <!-- Segmented Switcher: Wi-Fi Quick QR vs Offline Hotspot -->
+          <div class="grid grid-cols-2 p-1 rounded-2xl bg-zinc-950/90 border border-zinc-800/90">
+            <button
+              id="mode-tab-wifi"
+              onclick="switchPairingMode('wifi')"
+              class="min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 bg-zinc-800 text-white shadow-sm transition active:scale-[0.98] cursor-pointer"
+            >
+              <i data-lucide="wifi" class="w-4 h-4 text-cyan-400"></i>
+              <span>Wi-Fi Quick QR</span>
+            </button>
+            <button
+              id="mode-tab-offline"
+              onclick="switchPairingMode('offline')"
+              class="min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 text-zinc-400 hover:text-zinc-200 transition active:scale-[0.98] cursor-pointer"
+            >
+              <i data-lucide="wifi-off" class="w-4 h-4 text-amber-400"></i>
+              <span>Offline Hotspot</span>
+            </button>
           </div>
 
-          <!-- QR Code Display Box -->
-          <div class="flex flex-col items-center justify-center p-5 rounded-2xl bg-zinc-900/90 border border-zinc-800/90 relative">
-            <div class="bg-white p-3.5 rounded-2xl shadow-xl shadow-black/40">
-              <div id="qrcode-container" class="w-[176px] h-[176px] flex items-center justify-center"></div>
+          <!-- MODE A: WI-FI / ONLINE SIGNALING QR & ROOM CODE -->
+          <div id="pairing-wifi-view" class="flex flex-col gap-4 sm:gap-5">
+            <!-- QR Code Hero Frame -->
+            <div class="rounded-2xl bg-zinc-950/75 border border-zinc-800/80 p-4 sm:p-5 flex flex-col items-center">
+              <div class="bg-white p-3 sm:p-3.5 rounded-2xl shadow-xl shadow-black/50">
+                <div id="qrcode-container" class="w-[172px] h-[172px] sm:w-[184px] sm:h-[184px] flex items-center justify-center"></div>
+              </div>
+
+              <span class="mt-3.5 text-[11px] uppercase tracking-widest text-zinc-500 font-semibold">Tap Code to Copy</span>
+
+              <!-- Large Tap-to-Copy Room Code + Native Share Button -->
+              <div class="mt-1.5 flex items-center gap-2 w-full max-w-[300px]">
+                <button
+                  onclick="copyRoomCode()"
+                  class="flex-1 min-h-[48px] px-4 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 flex items-center justify-between gap-2 active:scale-[0.98] transition cursor-pointer group"
+                  title="Copy Room Code"
+                >
+                  <span id="room-code-display" class="font-mono text-xl sm:text-2xl font-bold tracking-[0.2em] text-cyan-400">------</span>
+                  <i data-lucide="copy" class="w-4 h-4 text-zinc-400 group-hover:text-cyan-300 shrink-0"></i>
+                </button>
+
+                <button
+                  onclick="shareRoomLink()"
+                  class="min-h-[48px] min-w-[48px] rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 flex items-center justify-center active:scale-95 transition cursor-pointer shrink-0"
+                  title="Share Invite Link"
+                  aria-label="Share Invite Link"
+                >
+                  <i data-lucide="share-2" class="w-5 h-5"></i>
+                </button>
+              </div>
             </div>
-            
-            <!-- Room Code Display & Copy -->
-            <div class="mt-4 flex flex-col items-center gap-1.5 w-full">
-              <span class="text-[11px] uppercase tracking-wider text-zinc-500 font-medium">Your Room Code</span>
-              <div class="flex items-center gap-2">
-                <button onclick="copyRoomCode()" class="group flex items-center gap-2.5 px-4 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 transition cursor-pointer" title="Click to copy Room Code">
-                  <span id="room-code-display" class="font-mono text-2xl font-bold tracking-[0.22em] text-cyan-400">------</span>
-                  <i data-lucide="copy" class="w-4 h-4 text-zinc-500 group-hover:text-cyan-300"></i>
+
+            <!-- Join Another Room Input (16px font to prevent iOS Safari zoom) -->
+            <div class="flex flex-col gap-2.5">
+              <label for="join-code-input" class="text-xs font-semibold text-zinc-400">Join Another Device</label>
+              <div class="flex items-stretch gap-2">
+                <input
+                  type="text"
+                  id="join-code-input"
+                  maxlength="6"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  placeholder="6-CHAR CODE"
+                  class="flex-1 min-w-0 min-h-[48px] bg-zinc-950 border border-zinc-800 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 rounded-2xl px-4 text-base font-mono font-semibold uppercase tracking-[0.18em] text-white placeholder-zinc-600 outline-none transition"
+                  onkeydown="if(event.key==='Enter') connectToPeerByCode()"
+                />
+                <button
+                  onclick="connectToPeerByCode()"
+                  class="min-h-[48px] px-5 rounded-2xl bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-zinc-950 font-bold text-sm shadow-lg shadow-cyan-500/20 active:scale-[0.97] transition cursor-pointer shrink-0"
+                >
+                  Pair
                 </button>
-                <button onclick="copyShareLink()" class="p-2.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/25 transition cursor-pointer" title="Copy direct join link">
-                  <i data-lucide="link" class="w-5 h-5"></i>
-                </button>
+              </div>
+
+              <!-- Scan QR with Camera Button -->
+              <button
+                onclick="openScannerModal()"
+                class="w-full min-h-[48px] rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-100 text-sm font-semibold flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer"
+              >
+                <i data-lucide="scan-line" class="w-4 h-4 text-cyan-400"></i>
+                <span>Scan QR Code with Camera</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- MODE B: 100% OFFLINE HOTSPOT PAIRING (ZERO INTERNET) -->
+          <div id="pairing-offline-view" class="hidden flex-col gap-4">
+            <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200/90 leading-relaxed">
+              <strong class="text-amber-300">Zero-Internet Mode:</strong> Connected to a phone hotspot with no mobile data? Exchange a local WebRTC SDP handshake directly over your hotspot subnet.
+            </div>
+
+            <!-- Host vs Guest Sub-tabs -->
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-zinc-950 border border-zinc-800">
+              <button id="tab-offline-host" onclick="switchOfflineTab('host')" class="min-h-[44px] rounded-lg text-xs font-semibold bg-zinc-800 text-cyan-300 transition cursor-pointer">
+                1. Host (Create Offer)
+              </button>
+              <button id="tab-offline-guest" onclick="switchOfflineTab('guest')" class="min-h-[44px] rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition cursor-pointer">
+                2. Guest (Join Offer)
+              </button>
+            </div>
+
+            <!-- Offline Host Flow -->
+            <div id="offline-host-panel" class="flex flex-col gap-3">
+              <button onclick="createOfflineOffer()" class="w-full min-h-[46px] rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-bold text-sm active:scale-[0.98] transition cursor-pointer">
+                Generate Local Offer
+              </button>
+              <div id="offline-offer-box" class="hidden flex-col gap-2.5">
+                <span class="text-xs text-zinc-400">Step A: Copy Offer Code to Guest device:</span>
+                <div class="bg-white p-2.5 rounded-xl self-center">
+                  <div id="offline-qr-output"></div>
+                </div>
+                <div class="flex gap-2">
+                  <textarea id="offline-offer-sdp" readonly rows="2" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 text-xs font-mono text-zinc-300 resize-none"></textarea>
+                  <button onclick="copyTextFromId('offline-offer-sdp')" class="min-w-[64px] rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-cyan-300 cursor-pointer">Copy</button>
+                </div>
+                <span class="text-xs text-zinc-400">Step B: Paste Guest's Answer Code:</span>
+                <div class="flex gap-2">
+                  <textarea id="offline-host-answer-input" rows="2" placeholder="Paste Answer Code..." class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 text-base font-mono text-white resize-none"></textarea>
+                  <button onclick="acceptOfflineAnswer()" class="min-w-[64px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs cursor-pointer">Link</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Offline Guest Flow -->
+            <div id="offline-guest-panel" class="hidden flex-col gap-3">
+              <span class="text-xs text-zinc-400">Step A: Paste Host's Offer Code:</span>
+              <textarea id="offline-guest-offer-input" rows="2" placeholder="Paste Host Offer Code..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 text-base font-mono text-white resize-none"></textarea>
+              <button onclick="generateOfflineAnswer()" class="w-full min-h-[46px] rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-bold text-sm active:scale-[0.98] transition cursor-pointer">
+                Generate Answer Code
+              </button>
+              <div id="offline-answer-box" class="hidden flex-col gap-2">
+                <span class="text-xs text-zinc-400">Step B: Send Answer Code back to Host:</span>
+                <div class="flex gap-2">
+                  <textarea id="offline-answer-sdp" readonly rows="2" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 text-xs font-mono text-emerald-300 resize-none"></textarea>
+                  <button onclick="copyTextFromId('offline-answer-sdp')" class="min-w-[64px] rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-emerald-300 cursor-pointer">Copy</button>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Divider -->
-          <div class="relative flex items-center py-0.5">
-            <div class="flex-grow border-t border-zinc-800"></div>
-            <span class="flex-shrink mx-3 text-[11px] uppercase tracking-wider text-zinc-500 font-medium">Or Connect To A Room</span>
-            <div class="flex-grow border-t border-zinc-800"></div>
-          </div>
-
-          <!-- Join Another Room Form -->
-          <div class="flex flex-col gap-3">
-            <div class="flex items-center gap-2">
-              <input
-                type="text"
-                id="join-code-input"
-                maxlength="6"
-                placeholder="ENTER 6-DIGIT CODE"
-                class="flex-1 min-w-0 bg-zinc-950 border border-zinc-800 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase tracking-widest text-white placeholder-zinc-600 outline-none transition"
-                onkeydown="if(event.key==='Enter') connectToPeerByCode()"
-              />
-              <button
-                onclick="connectToPeerByCode()"
-                class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-zinc-950 font-semibold text-sm shadow-lg shadow-cyan-500/15 transition cursor-pointer shrink-0"
-              >
-                Connect
-              </button>
-            </div>
-
-            <!-- Scan QR Code with Camera Button -->
-            <button
-              onclick="openScannerModal()"
-              class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-zinc-800/80 hover:bg-zinc-800 text-zinc-200 text-xs font-medium border border-zinc-700/70 transition cursor-pointer"
-            >
-              <i data-lucide="scan-line" class="w-4 h-4 text-cyan-400"></i>
-              <span>Scan QR Code with Camera</span>
-            </button>
-          </div>
-
-          <!-- Connected Peers List -->
-          <div id="connected-peers-section" class="hidden flex-col gap-2 pt-2 border-t border-zinc-800/80">
+          <!-- Active Connected Peers List -->
+          <div id="connected-peers-section" class="hidden flex-col gap-2.5 pt-3 border-t border-zinc-800/80">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-zinc-400">Connected Devices</span>
-              <span id="peer-count-badge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400">1 Active</span>
+              <span class="text-xs font-semibold text-zinc-300">Connected Devices</span>
+              <span id="peer-count-badge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">1 Active</span>
             </div>
             <div id="connected-peers-list" class="flex flex-col gap-2"></div>
           </div>
 
-          <!-- Recent Connections (from localStorage) -->
-          <div id="recent-peers-section" class="hidden flex-col gap-2 pt-2 border-t border-zinc-800/80">
+          <!-- Recent Rooms (localStorage) -->
+          <div id="recent-peers-section" class="hidden flex-col gap-2 pt-3 border-t border-zinc-800/80">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] uppercase tracking-wider text-zinc-500 font-medium">Recent Rooms</span>
-              <button onclick="clearRecentPeers()" class="text-[11px] text-zinc-500 hover:text-zinc-300 cursor-pointer">Clear</button>
+              <span class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Recent Rooms</span>
+              <button onclick="clearRecentPeers()" class="min-h-[32px] px-2 text-xs text-zinc-500 hover:text-zinc-300 cursor-pointer">Clear</button>
             </div>
-            <div id="recent-peers-list" class="flex flex-wrap gap-1.5"></div>
+            <div id="recent-peers-list" class="flex flex-wrap gap-2"></div>
           </div>
-        </div>
+        </section>
+
+        <!-- TAB 3 (Mobile): SECURITY & DEVICE IDENTITY CARD -->
+        <section id="panel-security" data-mobile-tab="security" class="hidden lg:flex bento-card rounded-3xl p-4 sm:p-6 flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-white">Security &amp; Identity</h2>
+                <p class="text-[11px] text-zinc-400">End-to-end DTLS 1.3 encrypted tunnel</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- SAS Emoji Fingerprint Verification Card -->
+          <div class="p-3.5 rounded-2xl bg-zinc-950/85 border border-zinc-800/90 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-zinc-400 font-medium">Session Verification SAS</span>
+              <span id="sas-status-tag" class="font-mono text-[11px] text-zinc-500">Pair to verify</span>
+            </div>
+            <div id="sas-security-badge" class="flex items-center justify-between pt-1">
+              <span id="sas-emojis" class="text-xl sm:text-2xl tracking-[0.22em] select-all">🔒 • • •</span>
+              <span id="sas-pin" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">#----</span>
+            </div>
+            <p class="text-[11px] text-zinc-500">Confirm these 4 emojis match on both devices to guarantee zero interception.</p>
+          </div>
+
+          <!-- Network Route Telemetry -->
+          <div class="p-3.5 rounded-2xl bg-zinc-950/85 border border-zinc-800/90 flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 text-zinc-400">
+              <i data-lucide="network" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+              <span>Network Path</span>
+            </div>
+            <strong id="network-route-label" class="font-mono text-zinc-200 text-right truncate">Waiting for peer</strong>
+          </div>
+
+          <!-- Device Nickname & Optional Room PIN Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              onclick="editNickname()"
+              class="min-h-[48px] px-3.5 py-2.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-between gap-2 text-left active:scale-[0.98] transition cursor-pointer"
+            >
+              <div class="min-w-0">
+                <span class="block text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">Device Name</span>
+                <span id="my-nickname-display" class="block text-xs font-semibold text-white truncate">Loading...</span>
+              </div>
+              <i data-lucide="pencil" class="w-3.5 h-3.5 text-zinc-400 shrink-0"></i>
+            </button>
+
+            <button
+              id="pin-lock-btn"
+              onclick="toggleRoomPinModal()"
+              class="min-h-[48px] px-3.5 py-2.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-between gap-2 text-left active:scale-[0.98] transition cursor-pointer"
+            >
+              <div class="min-w-0">
+                <span class="block text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">Access Lock</span>
+                <span id="pin-lock-label" class="block text-xs font-semibold text-zinc-200 truncate">No Room PIN</span>
+              </div>
+              <i id="pin-lock-icon" data-lucide="unlock" class="w-4 h-4 text-zinc-400 shrink-0"></i>
+            </button>
+          </div>
+        </section>
       </div>
 
-      <!-- RIGHT COLUMN (7 cols): File Transfer Dropzone, Text Drop & Shared Media Feed -->
-      <div class="lg:col-span-7 flex flex-col gap-5">
-        
-        <!-- File Upload & Drag-and-Drop Card -->
-        <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col gap-4">
+      <!-- =================================================================== -->
+      <!-- RIGHT COLUMN (Desktop 7 cols) / TAB 2 (Mobile): TRANSFER & FILES    -->
+      <!-- =================================================================== -->
+      <div id="panel-transfer" data-mobile-tab="transfer" class="hidden lg:flex lg:col-span-7 flex-col gap-5">
+
+        <!-- Touch-Friendly File Upload & Quick Text Card -->
+        <section class="bento-card rounded-3xl p-4 sm:p-6 flex flex-col gap-4">
           <div class="flex items-center justify-between">
-            <h2 class="text-base sm:text-lg font-semibold text-white flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
               <i data-lucide="send" class="w-4 h-4 text-cyan-400"></i>
               <span>Send Files &amp; Media</span>
-            </h2>
-            <span class="text-xs text-zinc-400 hidden sm:inline">Tip: Paste images anywhere with <kbd class="px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-700 font-mono text-[10px]">Ctrl+V</kbd></span>
+            </h1>
+            <span id="wakelock-indicator" class="hidden items-center gap-1 text-[11px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-full">
+              <i data-lucide="sun" class="w-3 h-3"></i>
+              <span>Screen Awake</span>
+            </span>
           </div>
 
-          <!-- Interactive Drop Zone -->
+          <!-- Large Touch-Friendly Dropzone -->
           <div
             id="drop-zone"
             onclick="document.getElementById('file-input').click()"
-            class="group relative rounded-2xl border-2 border-dashed border-zinc-700/80 hover:border-cyan-400/70 bg-zinc-900/40 hover:bg-cyan-950/10 p-7 sm:p-9 text-center cursor-pointer transition-all duration-200 flex flex-col items-center justify-center gap-3"
+            role="button"
+            tabindex="0"
+            onkeydown="if(event.key==='Enter'||event.key===' ') document.getElementById('file-input').click()"
+            class="group relative rounded-2xl border-2 border-dashed border-zinc-700/80 hover:border-cyan-400/75 bg-zinc-950/60 hover:bg-cyan-950/15 p-6 sm:p-9 text-center cursor-pointer active:scale-[0.99] transition-all flex flex-col items-center justify-center gap-3"
           >
             <input type="file" id="file-input" multiple class="hidden" onchange="handleFileSelection(this.files)" />
-            
-            <div class="w-14 h-14 rounded-2xl bg-zinc-800/90 group-hover:bg-cyan-500/15 border border-zinc-700 group-hover:border-cyan-500/40 flex items-center justify-center transition-transform group-hover:scale-105">
+
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 border border-cyan-500/30 flex items-center justify-center group-hover:scale-105 transition-transform">
               <i data-lucide="upload-cloud" class="w-7 h-7 text-cyan-400"></i>
             </div>
 
-            <div>
-              <p class="text-sm sm:text-base font-medium text-zinc-100">
-                Drop files here or <span class="text-cyan-400 underline decoration-cyan-400/40 underline-offset-4">browse device</span>
+            <div class="space-y-1">
+              <p class="text-sm sm:text-base font-bold text-white">
+                Select Photos, Videos, or Files
               </p>
-              <p class="text-xs text-zinc-400 mt-1">
-                Photos, 4K Videos, Audio, PDFs, ZIPs, or Folders — streamed directly over Wi-Fi
+              <p class="text-xs text-zinc-400 max-w-sm mx-auto">
+                Tap to browse or drag &amp; drop here. Streamed in 64KB chunks directly over your local Wi-Fi.
               </p>
             </div>
           </div>
 
-          <!-- Quick Text / Link Clipboard Sender -->
-          <div class="flex items-center gap-2">
-            <div class="relative flex-1">
+          <!-- Quick Text / Link Sender (16px input font for iOS) -->
+          <div class="flex items-stretch gap-2">
+            <div class="relative flex-1 min-w-0">
               <input
                 type="text"
                 id="quick-text-input"
-                placeholder="Send a quick link, note, or code snippet to connected device..."
-                class="w-full bg-zinc-950 border border-zinc-800 focus:border-cyan-500 rounded-xl pl-3.5 pr-10 py-2.5 text-xs sm:text-sm text-zinc-200 placeholder-zinc-500 outline-none transition"
+                placeholder="Send a link, note, or code snippet..."
+                class="w-full min-h-[48px] bg-zinc-950 border border-zinc-800 focus:border-cyan-400 rounded-2xl pl-3.5 pr-11 text-base sm:text-sm text-zinc-100 placeholder-zinc-500 outline-none transition"
                 onkeydown="if(event.key==='Enter') sendQuickText()"
               />
-              <button onclick="pasteFromClipboardToInput()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 cursor-pointer" title="Paste from clipboard">
+              <button
+                onclick="pasteFromClipboardToInput()"
+                class="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl flex items-center justify-center text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 cursor-pointer"
+                title="Paste from clipboard"
+                aria-label="Paste from clipboard"
+              >
                 <i data-lucide="clipboard-paste" class="w-4 h-4"></i>
               </button>
             </div>
             <button
               onclick="sendQuickText()"
-              class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-cyan-300 border border-zinc-700/80 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0"
+              class="min-h-[48px] px-4 sm:px-5 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-cyan-300 border border-zinc-700/80 text-sm font-semibold flex items-center justify-center gap-1.5 active:scale-[0.97] transition cursor-pointer shrink-0"
             >
-              <i data-lucide="corner-down-left" class="w-3.5 h-3.5"></i>
-              <span>Send Text</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+              <span>Send</span>
             </button>
           </div>
 
-          <!-- Active Transfer Progress Bars Container -->
+          <!-- Live P2P Chunk Stream Progress Bars -->
           <div id="active-transfers-container" class="hidden flex-col gap-2.5 pt-2 border-t border-zinc-800/80">
-            <span class="text-xs font-medium text-cyan-400 flex items-center gap-1.5">
+            <span class="text-xs font-semibold text-cyan-400 flex items-center gap-1.5">
               <i data-lucide="activity" class="w-3.5 h-3.5 animate-pulse"></i>
-              Live P2P Stream
+              <span>Active P2P Stream</span>
             </span>
             <div id="active-transfers-list" class="flex flex-col gap-2"></div>
           </div>
-        </div>
+        </section>
 
-        <!-- Received & Shared Files Feed -->
-        <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col gap-4">
+        <!-- Shared & Received Files Queue -->
+        <section class="bento-card rounded-3xl p-4 sm:p-6 flex flex-col gap-4">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <h2 class="text-base sm:text-lg font-semibold text-white">Session Transfers</h2>
-              <span id="files-count-badge" class="px-2 py-0.5 rounded-full text-xs font-mono bg-zinc-800 text-zinc-300">0</span>
+              <h2 class="text-base sm:text-lg font-bold text-white">Shared Files</h2>
+              <span id="files-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-zinc-800 text-cyan-300">0</span>
             </div>
 
             <div class="flex items-center gap-2">
               <button
                 id="download-all-btn"
                 onclick="downloadAllFiles()"
-                class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-medium transition cursor-pointer"
+                class="hidden min-h-[40px] items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold active:scale-95 transition cursor-pointer"
               >
-                <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>
-                <span>Download All</span>
+                <i data-lucide="download-cloud" class="w-4 h-4"></i>
+                <span>Save All</span>
               </button>
               <button
                 id="clear-files-btn"
                 onclick="clearSessionFiles()"
-                class="hidden items-center gap-1 px-2.5 py-1.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 text-xs transition cursor-pointer"
+                class="hidden min-h-[40px] min-w-[40px] items-center justify-center rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-red-400 active:scale-95 transition cursor-pointer"
+                title="Clear session files"
+                aria-label="Clear session files"
               >
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
           </div>
 
           <!-- Empty State -->
-          <div id="empty-files-state" class="py-10 text-center flex flex-col items-center justify-center gap-2.5 border border-dashed border-zinc-800/90 rounded-2xl bg-zinc-950/30">
-            <div class="w-11 h-11 rounded-full bg-zinc-900 flex items-center justify-center text-zinc-500">
-              <i data-lucide="folder-open" class="w-5 h-5"></i>
+          <div id="empty-files-state" class="py-10 px-4 text-center flex flex-col items-center justify-center gap-2.5 border border-dashed border-zinc-800 rounded-2xl bg-zinc-950/40">
+            <div class="w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-500">
+              <i data-lucide="folder-open" class="w-6 h-6"></i>
             </div>
-            <p class="text-sm font-medium text-zinc-300">No files shared in this session yet</p>
-            <p class="text-xs text-zinc-500 max-w-xs">
-              Files sent or received will appear here with instant preview, video/audio playback, and 1-click download.
+            <p class="text-sm font-semibold text-zinc-200">No files shared yet</p>
+            <p class="text-xs text-zinc-500 max-w-xs leading-relaxed">
+              Photos, videos, audio, PDFs, and notes transferred between devices appear here with instant preview &amp; playback.
             </p>
           </div>
 
-          <!-- File Cards List -->
+          <!-- Adaptive File Cards List -->
           <div id="shared-files-list" class="flex flex-col gap-3"></div>
-        </div>
+        </section>
 
       </div>
     </div>
   </main>
 
-  <!-- Minimalist Footer -->
-  <footer class="relative z-10 border-t border-zinc-900 py-6 px-4 sm:px-6 text-center sm:text-left">
-    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
-      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-        <span class="font-semibold text-zinc-300">Hallway</span>
+  <!-- Desktop Footer (Hidden on mobile so bottom nav stays clean) -->
+  <footer class="hidden lg:block relative z-10 border-t border-zinc-900 py-5 px-6 text-xs text-zinc-500">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-zinc-300">Hallway</span>
         <span>•</span>
-        <span>100% Client-Side WebRTC DataChannels. Files never touch any server.</span>
+        <span>Zero-server WebRTC DataChannels over Local Wi-Fi &amp; Mobile Hotspot.</span>
       </div>
-
-      <div class="flex flex-wrap items-center justify-center gap-3">
-        <!-- GitHub Repo Star Button -->
-        <a
-          href="https://github.com/purirahull/hallway"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 hover:border-zinc-700 transition font-medium"
-        >
-          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-          </svg>
-          <span>Star on GitHub</span>
-          <i data-lucide="star" class="w-3 h-3 text-amber-400 fill-amber-400"></i>
-        </a>
-
-        <!-- Buy Me a Coffee Support Button -->
-        <a
-          href="https://buymeacoffee.com/rahulcodess"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/30 hover:border-amber-400/50 transition font-semibold"
-        >
-          <i data-lucide="coffee" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span>Buy Me a Coffee</span>
-        </a>
-
-        <span id="offline-cache-status" class="text-zinc-500 flex items-center gap-1 pl-1">
-          <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i>
-          <span>Local Storage Ready</span>
-        </span>
+      <div class="flex items-center gap-4">
+        <a href="https://github.com/purirahull/hallway" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-200 transition">GitHub Repo</a>
+        <a href="https://buymeacoffee.com/rahulcodess" target="_blank" rel="noopener noreferrer" class="text-amber-400/90 hover:text-amber-300 transition">Buy Me a Coffee</a>
       </div>
     </div>
   </footer>
 
   <!-- ===================================================================== -->
-  <!-- MODALS: Rich Media Previewer, QR Scanner, Hotspot Guide, Offline SDP  -->
+  <!-- STICKY MOBILE BOTTOM NAVIGATION BAR (< 1024px)                        -->
+  <!-- ===================================================================== -->
+  <nav
+    aria-label="Mobile Navigation"
+    class="lg:hidden fixed bottom-0 inset-x-0 z-30 glass-bar border-t border-zinc-800/90 mobile-bottom-nav px-3 pt-1.5"
+  >
+    <div class="max-w-md mx-auto grid grid-cols-3 gap-1.5">
+      <!-- Tab 1: Connect -->
+      <button
+        id="nav-btn-connect"
+        onclick="switchMobileTab('connect')"
+        class="min-h-[48px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-cyan-400 bg-cyan-500/10 border border-cyan-500/25 active:scale-95 transition cursor-pointer"
+      >
+        <i data-lucide="qr-code" class="w-5 h-5"></i>
+        <span class="text-[11px] font-bold">Connect</span>
+      </button>
+
+      <!-- Tab 2: Transfer (with live file count badge) -->
+      <button
+        id="nav-btn-transfer"
+        onclick="switchMobileTab('transfer')"
+        class="relative min-h-[48px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-zinc-400 hover:text-zinc-200 border border-transparent active:scale-95 transition cursor-pointer"
+      >
+        <div class="relative">
+          <i data-lucide="folder-sync" class="w-5 h-5"></i>
+          <span
+            id="mobile-nav-badge"
+            class="hidden absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-cyan-400 text-zinc-950 font-mono text-[10px] font-extrabold items-center justify-center"
+          >0</span>
+        </div>
+        <span class="text-[11px] font-semibold">Transfer</span>
+      </button>
+
+      <!-- Tab 3: Security -->
+      <button
+        id="nav-btn-security"
+        onclick="switchMobileTab('security')"
+        class="min-h-[48px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-zinc-400 hover:text-zinc-200 border border-transparent active:scale-95 transition cursor-pointer"
+      >
+        <i data-lucide="shield-check" class="w-5 h-5"></i>
+        <span class="text-[11px] font-semibold">Security</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS: Edge-to-Edge Media Previewer, Camera QR Scanner, Hotspot Tips -->
   <!-- ===================================================================== -->
 
-  <!-- 1. RICH MEDIA PREVIEW & PLAYER MODAL -->
-  <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-6">
-    <div class="glass-panel w-full max-w-4xl max-h-[92vh] rounded-2xl border border-zinc-700/80 flex flex-col overflow-hidden shadow-2xl">
-      <!-- Modal Header -->
-      <div class="px-4 sm:px-6 py-3.5 border-b border-zinc-800 flex items-center justify-between gap-3 bg-zinc-900/90">
+  <!-- 1. FULL-SCREEN MOBILE / MODAL DESKTOP MEDIA PREVIEWER -->
+  <div id="preview-modal" class="fixed inset-0 z-50 hidden flex-col bg-zinc-950 sm:bg-black/85 sm:backdrop-blur-md sm:items-center sm:justify-center sm:p-6 h-[100dvh]">
+    <div class="w-full h-full sm:h-auto sm:max-w-4xl sm:max-h-[90vh] sm:rounded-3xl bg-zinc-950 sm:border sm:border-zinc-800 flex flex-col overflow-hidden shadow-2xl pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
+      <!-- Top Bar -->
+      <div class="px-4 py-3 border-b border-zinc-800/90 flex items-center justify-between gap-3 bg-zinc-900/90 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
-          <i id="preview-file-icon" data-lucide="file" class="w-5 h-5 text-cyan-400 shrink-0"></i>
+          <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/25 flex items-center justify-center text-cyan-400 shrink-0">
+            <i id="preview-file-icon" data-lucide="file" class="w-4 h-4"></i>
+          </div>
           <div class="min-w-0">
-            <h3 id="preview-file-name" class="text-sm sm:text-base font-semibold text-white truncate">filename.ext</h3>
-            <p id="preview-file-meta" class="text-[11px] text-zinc-400 font-mono">0 MB • application/octet-stream</p>
+            <h3 id="preview-file-name" class="text-sm font-bold text-white truncate">filename.ext</h3>
+            <p id="preview-file-meta" class="text-[11px] text-zinc-400 font-mono truncate">0 MB</p>
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="preview-download-btn" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-semibold text-xs transition cursor-pointer">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            <span>Download</span>
-          </button>
-          <button onclick="closePreviewModal()" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition cursor-pointer" title="Close Preview">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
+        <button
+          onclick="closePreviewModal()"
+          class="min-w-[44px] min-h-[44px] rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 flex items-center justify-center active:scale-95 transition cursor-pointer shrink-0"
+          aria-label="Close Preview"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Center Media Stage -->
+      <div id="preview-stage" class="flex-1 overflow-auto p-3 sm:p-6 flex items-center justify-center bg-zinc-950"></div>
+
+      <!-- Bottom Action Bar (Thumb-friendly on mobile) -->
+      <div class="px-4 py-3 border-t border-zinc-800/90 bg-zinc-900/90 flex items-center justify-between gap-3 shrink-0">
+        <button
+          onclick="closePreviewModal()"
+          class="min-h-[46px] px-4 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-sm font-semibold active:scale-95 transition cursor-pointer"
+        >
+          Close
+        </button>
+        <button
+          id="preview-download-btn"
+          class="flex-1 sm:flex-initial min-h-[46px] px-6 rounded-2xl bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-zinc-950 font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer"
+        >
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Download File</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. FULL-BLEED MOBILE CAMERA QR SCANNER MODAL (Native getUserMedia + jsQR) -->
+  <div id="scanner-modal" class="fixed inset-0 z-50 hidden flex-col bg-zinc-950 sm:bg-black/85 sm:backdrop-blur-md sm:items-center sm:justify-center sm:p-4 h-[100dvh]">
+    <div class="w-full h-full sm:h-auto sm:max-w-md sm:rounded-3xl bg-zinc-950 sm:border sm:border-zinc-800 flex flex-col overflow-hidden pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
+      <div class="px-4 py-3.5 border-b border-zinc-800 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="camera" class="w-5 h-5 text-cyan-400"></i>
+          <span>Scan Hallway QR</span>
+        </h3>
+        <button onclick="closeScannerModal()" class="min-w-[44px] min-h-[44px] rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 flex items-center justify-center cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="relative flex-1 bg-black flex items-center justify-center overflow-hidden min-h-[320px]">
+        <video id="qr-video" playsinline muted class="w-full h-full object-cover"></video>
+        <canvas id="qr-canvas" class="hidden"></canvas>
+        <!-- Viewfinder Reticle -->
+        <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+          <div class="relative w-60 h-60 rounded-3xl border-2 border-cyan-400/80 shadow-[0_0_0_9999px_rgba(9,9,11,0.58)] overflow-hidden">
+            <div class="scanner-laser absolute left-3 right-3 h-0.5 bg-cyan-400 shadow-[0_0_12px_#22d3ee]"></div>
+          </div>
         </div>
       </div>
 
-      <!-- Modal Dynamic Content Stage -->
-      <div id="preview-stage" class="flex-1 overflow-auto p-4 sm:p-6 flex items-center justify-center bg-zinc-950/90 min-h-[280px]">
-        <!-- Injected dynamically based on MIME type -->
+      <div class="p-4 bg-zinc-900/95 text-center">
+        <p class="text-xs text-zinc-300">Point your camera at the Hallway QR code on the other device.</p>
       </div>
     </div>
   </div>
 
-  <!-- 2. CAMERA QR SCANNER MODAL -->
-  <div id="scanner-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
-    <div class="glass-panel w-full max-w-md rounded-2xl border border-zinc-700/80 p-5 flex flex-col gap-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-semibold text-white flex items-center gap-2">
-          <i data-lucide="camera" class="w-4 h-4 text-cyan-400"></i>
-          <span>Scan Hallway QR Code</span>
-        </h3>
-        <button onclick="closeScannerModal()" class="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 cursor-pointer">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-zinc-950 min-h-[260px]"></div>
-      <p class="text-xs text-zinc-400 text-center">
-        Point your camera at the Hallway QR code on the other device to pair automatically.
-      </p>
-    </div>
-  </div>
-
-  <!-- 3. HOTSPOT BOOST GUIDE MODAL -->
-  <div id="hotspot-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
-    <div class="glass-panel w-full max-w-lg rounded-2xl border border-zinc-700/80 p-6 flex flex-col gap-4">
+  <!-- 3. HOTSPOT SPEED BOOST MODAL -->
+  <div id="hotspot-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-zinc-900 border-t sm:border border-zinc-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] flex flex-col gap-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center">
-            <i data-lucide="zap" class="w-5 h-5 text-amber-400"></i>
+          <div class="w-10 h-10 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+            <i data-lucide="zap" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="text-base font-semibold text-white">Hotspot Boost Mode</h3>
-            <p class="text-xs text-zinc-400">Unlock maximum local transfer speeds (up to 50+ MB/s)</p>
+            <h3 class="text-base font-bold text-white">Hotspot Boost Mode</h3>
+            <p class="text-xs text-zinc-400">Transfer at 30–60+ MB/s with zero mobile data</p>
           </div>
         </div>
-        <button onclick="closeModal('hotspot-modal')" class="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 cursor-pointer">
-          <i data-lucide="x" class="w-4 h-4"></i>
+        <button onclick="closeModal('hotspot-modal')" class="min-w-[44px] min-h-[44px] rounded-xl bg-zinc-800 text-zinc-300 flex items-center justify-center cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="space-y-3 text-xs sm:text-sm text-zinc-300 leading-relaxed">
-        <p>
-          Hallway uses <strong class="text-white">WebRTC Local ICE Candidates</strong>. When both devices are on the same Wi-Fi or tethered via a personal hotspot, data travels directly between your antennas without using mobile data or internet bandwidth.
-        </p>
-        <div class="p-3.5 rounded-xl bg-zinc-900/90 border border-zinc-800 space-y-2.5">
-          <div class="flex items-start gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
-            <p><strong class="text-white">Turn on Personal Hotspot</strong> on Phone A (5GHz band recommended for fastest speed).</p>
-          </div>
-          <div class="flex items-start gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
-            <p><strong class="text-white">Connect Laptop or Phone B</strong> to Phone A's Wi-Fi hotspot.</p>
-          </div>
-          <div class="flex items-start gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
-            <p><strong class="text-white">Scan the QR Code</strong> in Hallway. Look for <span class="font-mono text-emerald-400">Direct LAN (Host IP)</span> in the top bar!</p>
-          </div>
+      <div class="space-y-2.5 text-xs sm:text-sm text-zinc-300">
+        <div class="p-3.5 rounded-2xl bg-zinc-950/90 border border-zinc-800 flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-xs font-bold flex items-center justify-center shrink-0">1</span>
+          <p>Turn on <strong class="text-white">Personal Hotspot</strong> on your phone (enable 5GHz / Maximize Compatibility off for fastest Wi-Fi 6 speed).</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-zinc-950/90 border border-zinc-800 flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-xs font-bold flex items-center justify-center shrink-0">2</span>
+          <p>Connect your second phone or laptop to that Wi-Fi hotspot.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-zinc-950/90 border border-zinc-800 flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-xs font-bold flex items-center justify-center shrink-0">3</span>
+          <p>Pair via QR or use the <strong class="text-amber-300">Offline Hotspot</strong> tab if neither device has internet access.</p>
         </div>
       </div>
 
-      <button onclick="closeModal('hotspot-modal')" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold transition cursor-pointer">
+      <button onclick="closeModal('hotspot-modal')" class="w-full min-h-[48px] rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-bold text-sm active:scale-[0.98] transition cursor-pointer">
         Got It
       </button>
     </div>
   </div>
 
-  <!-- 4. OFFLINE HOTSPOT MANUAL SDP HANDSHAKE MODAL (Zero Internet Required) -->
-  <div id="offline-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
-    <div class="glass-panel w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-zinc-700/80 p-5 sm:p-6 flex flex-col gap-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-semibold text-white flex items-center gap-2">
-            <i data-lucide="wifi-off" class="w-4 h-4 text-cyan-400"></i>
-            <span>100% Offline Hotspot Pairing</span>
-          </h3>
-          <p class="text-xs text-zinc-400 mt-0.5">Pair two devices on a local hotspot with zero internet access</p>
-        </div>
-        <button onclick="closeModal('offline-modal')" class="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 cursor-pointer">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+  <!-- 4. INPUT MODAL (Nickname & Room PIN) -->
+  <div id="input-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl bg-zinc-900 border-t sm:border border-zinc-800 p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] flex flex-col gap-4 shadow-2xl">
+      <div>
+        <h3 id="input-modal-title" class="text-base font-bold text-white">Edit Setting</h3>
+        <p id="input-modal-desc" class="text-xs text-zinc-400 mt-1">Enter a value below.</p>
       </div>
-
-      <!-- Step Tabs -->
-      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-zinc-950 border border-zinc-800">
-        <button id="tab-offline-host" onclick="switchOfflineTab('host')" class="py-2 rounded-lg text-xs font-semibold bg-zinc-800 text-cyan-300 transition cursor-pointer">
-          1. Create Offline Offer (Host)
-        </button>
-        <button id="tab-offline-guest" onclick="switchOfflineTab('guest')" class="py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition cursor-pointer">
-          2. Join Offline Offer (Guest)
-        </button>
-      </div>
-
-      <!-- Host Flow -->
-      <div id="offline-host-panel" class="flex flex-col gap-3">
-        <button onclick="createOfflineOffer()" class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-semibold text-xs transition cursor-pointer">
-          Generate Local Offer Code
-        </button>
-        <div id="offline-offer-box" class="hidden flex-col gap-2">
-          <label class="text-[11px] text-zinc-400">Step A: Copy &amp; send this Offer Code to Guest device (via AirDrop/Bluetooth/Local Chat) or scan QR:</label>
-          <div class="bg-white p-3 rounded-xl self-center">
-            <div id="offline-qr-output"></div>
-          </div>
-          <div class="flex gap-2">
-            <textarea id="offline-offer-sdp" readonly rows="2" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl p-2 text-[10px] font-mono text-zinc-300 resize-none"></textarea>
-            <button onclick="copyTextFromId('offline-offer-sdp')" class="px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs text-cyan-300 cursor-pointer">Copy</button>
-          </div>
-          <label class="text-[11px] text-zinc-400 mt-1">Step B: Paste the Answer Code from Guest device below:</label>
-          <div class="flex gap-2">
-            <textarea id="offline-host-answer-input" rows="2" placeholder="Paste Guest Answer Code here..." class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl p-2 text-[10px] font-mono text-white resize-none"></textarea>
-            <button onclick="acceptOfflineAnswer()" class="px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs cursor-pointer">Link</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Guest Flow -->
-      <div id="offline-guest-panel" class="hidden flex-col gap-3">
-        <label class="text-[11px] text-zinc-400">Step A: Paste the Host's Offer Code below:</label>
-        <textarea id="offline-guest-offer-input" rows="2" placeholder="Paste Host Offer Code here..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-2 text-[10px] font-mono text-white resize-none"></textarea>
-        <button onclick="generateOfflineAnswer()" class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-semibold text-xs transition cursor-pointer">
-          Generate Answer Code
-        </button>
-        <div id="offline-answer-box" class="hidden flex-col gap-2">
-          <label class="text-[11px] text-zinc-400">Step B: Copy &amp; send this Answer Code back to the Host device:</label>
-          <div class="flex gap-2">
-            <textarea id="offline-answer-sdp" readonly rows="2" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl p-2 text-[10px] font-mono text-emerald-300 resize-none"></textarea>
-            <button onclick="copyTextFromId('offline-answer-sdp')" class="px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs text-emerald-300 cursor-pointer">Copy</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 5. NICKNAME / ROOM PIN CUSTOM MODAL (Replaces prompt/alert) -->
-  <div id="input-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
-    <div class="glass-panel w-full max-w-sm rounded-2xl border border-zinc-700/80 p-5 flex flex-col gap-4">
-      <h3 id="input-modal-title" class="text-base font-semibold text-white">Edit Setting</h3>
-      <p id="input-modal-desc" class="text-xs text-zinc-400">Enter a value below.</p>
-      <input id="input-modal-field" type="text" class="w-full bg-zinc-950 border border-zinc-800 focus:border-cyan-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
-      <div class="flex justify-end gap-2">
-        <button onclick="closeModal('input-modal')" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-300 cursor-pointer">Cancel</button>
-        <button id="input-modal-confirm" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-semibold text-xs cursor-pointer">Save</button>
+      <input
+        id="input-modal-field"
+        type="text"
+        class="w-full min-h-[48px] bg-zinc-950 border border-zinc-800 focus:border-cyan-400 rounded-2xl px-4 text-base text-white outline-none"
+      />
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="closeModal('input-modal')" class="min-h-[46px] rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-sm font-semibold text-zinc-300 cursor-pointer">Cancel</button>
+        <button id="input-modal-confirm" class="min-h-[46px] rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-bold text-sm cursor-pointer">Save</button>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- APPLICATION LOGIC (Self-Contained WebRTC, Chunking, Storage, Preview) -->
+  <!-- JAVASCRIPT ENGINE: WebRTC P2P, Chunking, WakeLock, Scanner, Preview   -->
   <!-- ===================================================================== -->
   <script>
-    /**
-     * HALLWAY P2P ENGINE
-     * Architecture:
-     * - Uses PeerJS for zero-backend WebRTC DataChannel signaling over internet,
-     *   while negotiating direct LAN/Hotspot ICE candidates (host/srflx) for full local Wi-Fi speed.
-     * - Includes a pure-WebRTC manual SDP Offer/Answer mode for 100% offline hotspots.
-     * - Streams files in 64KB ArrayBuffer chunks with backpressure handling so large files
-     *   never overwhelm browser memory.
-     */
-
     const STORAGE_KEYS = {
       NICKNAME: 'hallway_device_nickname_v1',
       RECENT_ROOMS: 'hallway_recent_rooms_v1',
       ROOM_PIN: 'hallway_room_pin_v1'
     };
 
-    const CHUNK_SIZE = 64 * 1024; // 64 KB chunks for optimal WebRTC DataChannel throughput
+    const CHUNK_SIZE = 64 * 1024; // 64 KB chunks
     const EMOJI_ALPHABET = ['🚀', '🛰️', '⚡', '🔐', '🌊', '🦊', '💎', '🧭', '🔥', '🍀', '🪐', '🎧', '🛡️', '🌈', '🐉', '🧊'];
 
-    // Application State
     const state = {
       peer: null,
       roomCode: '',
       nickname: '',
       roomPin: '',
-      connections: new Map(), // peerId -> { conn, nickname, verified, rawPc }
-      incomingBuffers: new Map(), // transferId -> { meta, chunks, receivedBytes, startTime }
-      sessionFiles: [], // { id, name, size, type, blobUrl, textContent, sender, direction, timestamp }
-      html5QrScanner: null,
+      activeMobileTab: 'connect',
+      connections: new Map(),
+      incomingBuffers: new Map(),
+      sessionFiles: [],
+      scannerStream: null,
+      scannerRafId: null,
       offlinePc: null,
-      offlineDc: null
+      offlineDc: null,
+      wakeLock: null
     };
 
     // =========================================================================
-    // 1. INITIALIZATION & LOCAL STORAGE PREFERENCES
+    // 1. INITIALIZATION & MOBILE NAVIGATION
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
@@ -760,13 +906,60 @@
     });
 
     /**
-     * Generates or loads a friendly device nickname stored in localStorage.
+     * Switches between Connect, Transfer, and Security panels on mobile (<1024px)
      */
+    function switchMobileTab(tabName) {
+      state.activeMobileTab = tabName;
+      const tabs = ['connect', 'transfer', 'security'];
+
+      tabs.forEach((t) => {
+        const panel = document.getElementById(`panel-${t}`);
+        const navBtn = document.getElementById(`nav-btn-${t}`);
+        if (!panel || !navBtn) return;
+
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          panel.classList.add('flex', 'mobile-panel-active');
+          navBtn.className = 'min-h-[48px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-cyan-400 bg-cyan-500/10 border border-cyan-500/25 active:scale-95 transition cursor-pointer';
+        } else {
+          panel.classList.add('hidden');
+          panel.classList.remove('flex', 'mobile-panel-active');
+          navBtn.className = 'min-h-[48px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-zinc-400 hover:text-zinc-200 border border-transparent active:scale-95 transition cursor-pointer';
+        }
+      });
+    }
+
+    /**
+     * Segmented switcher inside Connect card: Wi-Fi Quick QR vs Offline Hotspot
+     */
+    function switchPairingMode(mode) {
+      const wifiView = document.getElementById('pairing-wifi-view');
+      const offlineView = document.getElementById('pairing-offline-view');
+      const wifiTab = document.getElementById('mode-tab-wifi');
+      const offlineTab = document.getElementById('mode-tab-offline');
+
+      if (mode === 'wifi') {
+        wifiView.classList.remove('hidden');
+        wifiView.classList.add('flex');
+        offlineView.classList.add('hidden');
+        offlineView.classList.remove('flex');
+        wifiTab.className = 'min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 bg-zinc-800 text-white shadow-sm transition active:scale-[0.98] cursor-pointer';
+        offlineTab.className = 'min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 text-zinc-400 hover:text-zinc-200 transition active:scale-[0.98] cursor-pointer';
+      } else {
+        offlineView.classList.remove('hidden');
+        offlineView.classList.add('flex');
+        wifiView.classList.add('hidden');
+        wifiView.classList.remove('flex');
+        offlineTab.className = 'min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 bg-zinc-800 text-white shadow-sm transition active:scale-[0.98] cursor-pointer';
+        wifiTab.className = 'min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 text-zinc-400 hover:text-zinc-200 transition active:scale-[0.98] cursor-pointer';
+      }
+    }
+
     function initDeviceIdentity() {
       let savedName = localStorage.getItem(STORAGE_KEYS.NICKNAME);
       if (!savedName) {
-        const adjectives = ['Swift', 'Neon', 'Quantum', 'Lunar', 'Hyper', 'Cobalt', 'Velvet', 'Solar', 'Cyber', 'Crisp'];
-        const devices = ['Node', 'Station', 'Beacon', 'Pulse', 'Shuttle', 'Relay', 'Rover', 'Spark', 'Hub', 'Voyager'];
+        const adjectives = ['Swift', 'Neon', 'Quantum', 'Lunar', 'Hyper', 'Cobalt', 'Solar', 'Cyber'];
+        const devices = ['Phone', 'Node', 'Beacon', 'Pulse', 'Shuttle', 'Relay', 'Rover', 'Hub'];
         const adj = adjectives[Math.floor(Math.random() * adjectives.length)];
         const dev = devices[Math.floor(Math.random() * devices.length)];
         const num = Math.floor(10 + Math.random() * 89);
@@ -778,8 +971,7 @@
     }
 
     function initRoomPin() {
-      const savedPin = localStorage.getItem(STORAGE_KEYS.ROOM_PIN) || '';
-      state.roomPin = savedPin;
+      state.roomPin = localStorage.getItem(STORAGE_KEYS.ROOM_PIN) || '';
       updatePinUI();
     }
 
@@ -790,23 +982,46 @@
       if (state.roomPin) {
         label.textContent = `PIN: ${state.roomPin}`;
         icon.setAttribute('data-lucide', 'lock');
-        btn.classList.add('border-amber-500/40', 'text-amber-300');
+        btn.classList.add('border-amber-500/40');
+        label.classList.add('text-amber-300');
       } else {
         label.textContent = 'No Room PIN';
         icon.setAttribute('data-lucide', 'unlock');
-        btn.classList.remove('border-amber-500/40', 'text-amber-300');
+        btn.classList.remove('border-amber-500/40');
+        label.classList.remove('text-amber-300');
       }
       lucide.createIcons();
     }
 
     /**
-     * Registers a lightweight Blob Service Worker so GitHub Pages caches the app shell
-     * for instant loading and offline hotspot usage.
+     * Screen Wake Lock API: Prevents mobile screens from sleeping mid-transfer
      */
+    async function requestScreenWakeLock() {
+      if (!('wakeLock' in navigator) || state.wakeLock) return;
+      try {
+        state.wakeLock = await navigator.wakeLock.request('screen');
+        const badge = document.getElementById('wakelock-indicator');
+        badge.classList.remove('hidden');
+        badge.classList.add('inline-flex');
+        state.wakeLock.addEventListener('release', () => {
+          state.wakeLock = null;
+          badge.classList.add('hidden');
+          badge.classList.remove('inline-flex');
+        });
+      } catch (e) {}
+    }
+
+    function releaseScreenWakeLock() {
+      if (state.wakeLock) {
+        state.wakeLock.release().catch(() => {});
+        state.wakeLock = null;
+      }
+    }
+
     function registerOfflineServiceWorker() {
       if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
         const swCode = `
-          const CACHE_NAME = 'hallway-p2p-shell-v1';
+          const CACHE_NAME = 'hallway-p2p-shell-v2';
           self.addEventListener('install', (e) => self.skipWaiting());
           self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
           self.addEventListener('fetch', (e) => {
@@ -822,15 +1037,8 @@
         `;
         try {
           const blob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(blob);
-          navigator.serviceWorker.register(swUrl).then(() => {
-            document.getElementById('offline-cache-status').innerHTML =
-              '<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i><span class="text-zinc-400">Offline Shell Ready</span>';
-            lucide.createIcons();
-          }).catch(() => {});
-        } catch (err) {
-          // Ignore SW registration error on restricted origins
-        }
+          navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+        } catch (err) {}
       }
     }
 
@@ -838,7 +1046,7 @@
     // 2. WEBRTC / PEERJS CONNECTION & QR CODE PAIRING
     // =========================================================================
     function generateRoomCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Excludes ambiguous 0/O, 1/I
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let code = '';
       for (let i = 0; i < 6; i++) {
         code += chars.charAt(Math.floor(Math.random() * chars.length));
@@ -850,7 +1058,6 @@
       state.roomCode = generateRoomCode();
       const fullPeerId = `hallway-p2p-${state.roomCode}`;
 
-      // Configure STUN servers; WebRTC automatically prioritizes local LAN/Hotspot host IPs!
       state.peer = new Peer(fullPeerId, {
         debug: 0,
         config: {
@@ -863,10 +1070,9 @@
 
       state.peer.on('open', () => {
         document.getElementById('room-code-display').textContent = state.roomCode;
-        updateConnectionBadge('Ready to Pair', 'cyan');
+        updateConnectionBadge('Ready', 'cyan');
         renderRoomQRCode(state.roomCode);
 
-        // Check URL parameter ?room=XXXXXX for 1-scan auto-join
         const params = new URLSearchParams(window.location.search);
         const targetRoom = params.get('room');
         if (targetRoom && targetRoom.toUpperCase() !== state.roomCode) {
@@ -874,25 +1080,24 @@
           if (cleanCode.length === 6) {
             document.getElementById('join-code-input').value = cleanCode;
             showToast(`Joining room ${cleanCode}...`, 'info');
-            setTimeout(() => connectToPeerByCode(cleanCode), 450);
+            setTimeout(() => connectToPeerByCode(cleanCode), 400);
           }
         }
       });
 
       state.peer.on('connection', (conn) => {
-        setupDataConnection(conn, false);
+        setupDataConnection(conn);
       });
 
       state.peer.on('error', (err) => {
         if (err.type === 'unavailable-id') {
-          // Collision retry
           state.peer.destroy();
           initPeerNetwork();
         } else if (err.type === 'peer-unavailable') {
-          showToast('Room code not found. Check the code or verify both devices are online.', 'error');
-          updateConnectionBadge('Ready to Pair', 'cyan');
+          showToast('Room not found. Check the code or use Offline Hotspot mode.', 'error');
+          updateConnectionBadge('Ready', 'cyan');
         } else {
-          updateConnectionBadge('Offline / Local Ready', 'amber');
+          updateConnectionBadge('Offline Ready', 'amber');
         }
       });
     }
@@ -903,8 +1108,8 @@
       const joinUrl = `${window.location.origin}${window.location.pathname}?room=${code}`;
       new QRCode(container, {
         text: joinUrl,
-        width: 176,
-        height: 176,
+        width: 172,
+        height: 172,
         colorDark: '#09090b',
         colorLight: '#ffffff',
         correctLevel: QRCode.CorrectLevel.M
@@ -916,11 +1121,11 @@
       const code = (explicitCode || inputEl.value).trim().toUpperCase();
 
       if (code.length !== 6) {
-        showToast('Please enter a valid 6-character Room Code.', 'error');
+        showToast('Enter a valid 6-character Room Code.', 'error');
         return;
       }
       if (code === state.roomCode) {
-        showToast('You are already inside your own room!', 'info');
+        showToast('That is your own Room Code!', 'info');
         return;
       }
 
@@ -930,24 +1135,22 @@
         return;
       }
 
-      updateConnectionBadge('Connecting...', 'amber');
+      updateConnectionBadge('Pairing...', 'amber');
       const conn = state.peer.connect(targetPeerId, {
         reliable: true,
         serialization: 'binary'
       });
-      setupDataConnection(conn, true);
+      setupDataConnection(conn);
     }
 
-    function setupDataConnection(conn, isInitiator) {
+    function setupDataConnection(conn) {
       conn.on('open', () => {
-        // Send handshake with nickname & optional PIN challenge
         conn.send({
           type: 'handshake',
           nickname: state.nickname,
           roomCode: state.roomCode,
           requiresPin: Boolean(state.roomPin)
         });
-
         saveRecentRoom(conn.peer.replace('hallway-p2p-', ''));
       });
 
@@ -968,10 +1171,6 @@
       });
     }
 
-    /**
-     * Inspects WebRTC ICE candidate stats to detect if traffic is flowing directly
-     * over local Wi-Fi / Hotspot (host / private IP) vs relayed.
-     */
     async function inspectNetworkRoute(peerConnection) {
       if (!peerConnection || !peerConnection.getStats) return;
       try {
@@ -993,23 +1192,17 @@
               localCand.candidateType === 'host';
             const routeEl = document.getElementById('network-route-label');
             if (isPrivateLan) {
-              routeEl.textContent = `Direct LAN / Hotspot (${ip || 'Local Subnet'})`;
-              routeEl.className = 'text-emerald-400 font-mono';
+              routeEl.textContent = `Direct LAN (${ip || 'Local Wi-Fi'})`;
+              routeEl.className = 'font-mono text-emerald-400 text-right truncate';
             } else {
               routeEl.textContent = `Direct P2P (${localCand.candidateType || 'WebRTC'})`;
-              routeEl.className = 'text-cyan-400 font-mono';
+              routeEl.className = 'font-mono text-cyan-400 text-right truncate';
             }
           }
         }
-      } catch (e) {
-        // Fallback label
-      }
+      } catch (e) {}
     }
 
-    /**
-     * Generates a deterministic 4-emoji & 4-digit SAS verification fingerprint from both peer IDs
-     * so users can visually confirm zero Man-in-the-Middle tampering.
-     */
     function computeSASFingerprint(idA, idB) {
       const sorted = [idA, idB].sort().join('::');
       let hash = 2166136261;
@@ -1030,9 +1223,8 @@
     // 3. DATA PROTOCOL: HANDSHAKE, PIN LOCK, CHUNKED FILE STREAMING & TEXT
     // =========================================================================
     function handleIncomingData(conn, data) {
-      // Binary ArrayBuffer chunk (raw file payload)
       if (data instanceof ArrayBuffer || ArrayBuffer.isView(data)) {
-        handleBinaryChunk(conn, data);
+        handleBinaryChunk(data);
         return;
       }
 
@@ -1046,7 +1238,6 @@
             authorized: !state.roomPin
           });
 
-          // If remote host requires a PIN, prompt this guest to enter it
           if (data.requiresPin) {
             promptForRemotePin(conn, data.nickname);
           } else {
@@ -1056,6 +1247,11 @@
           updateConnectedPeersUI();
           inspectNetworkRoute(conn.peerConnection);
           showToast(`Connected to ${data.nickname}!`, 'success');
+
+          // Auto-switch mobile view to Transfer tab once paired
+          if (window.innerWidth < 1024) {
+            switchMobileTab('transfer');
+          }
           break;
         }
 
@@ -1067,6 +1263,10 @@
           }
           updateConnectedPeersUI();
           inspectNetworkRoute(conn.peerConnection);
+
+          if (window.innerWidth < 1024) {
+            switchMobileTab('transfer');
+          }
           break;
         }
 
@@ -1078,7 +1278,7 @@
             showToast(`${data.nickname || 'Peer'} unlocked the Room PIN.`, 'success');
           } else {
             conn.send({ type: 'pin-rejected' });
-            showToast('Blocked unauthorized PIN attempt.', 'error');
+            showToast('Blocked invalid PIN attempt.', 'error');
             setTimeout(() => conn.close(), 300);
           }
           break;
@@ -1090,7 +1290,7 @@
         }
 
         case 'pin-rejected': {
-          showToast('Incorrect Room PIN. Connection closed.', 'error');
+          showToast('Incorrect Room PIN.', 'error');
           conn.close();
           break;
         }
@@ -1099,6 +1299,7 @@
           const peerEntry = state.connections.get(conn.peer);
           if (state.roomPin && (!peerEntry || !peerEntry.authorized)) return;
 
+          requestScreenWakeLock();
           state.incomingBuffers.set(data.transferId, {
             meta: data,
             chunks: [],
@@ -1106,7 +1307,7 @@
             startTime: performance.now(),
             senderName: peerEntry ? peerEntry.nickname : 'Peer Device'
           });
-          renderTransferProgress(data.transferId, data.name, 0, data.size, 'Receiving', 0);
+          renderTransferProgress(data.transferId, data.name, 0, 'Receiving', 0);
           break;
         }
 
@@ -1129,7 +1330,6 @@
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
           };
 
-          // If small text/code file, extract text preview automatically
           if (isTextOrCodeFile(fileItem.name, fileItem.type) && fileItem.size < 2 * 1024 * 1024) {
             blob.text().then((txt) => {
               fileItem.textContent = txt;
@@ -1139,6 +1339,8 @@
           state.sessionFiles.unshift(fileItem);
           state.incomingBuffers.delete(data.transferId);
           removeTransferProgress(data.transferId);
+          if (state.incomingBuffers.size === 0) releaseScreenWakeLock();
+
           renderSessionFiles();
           showToast(`Received "${fileItem.name}"`, 'success');
           break;
@@ -1149,14 +1351,12 @@
           if (state.roomPin && (!peerEntry || !peerEntry.authorized)) return;
 
           const textBlob = new Blob([data.text], { type: 'text/plain;charset=utf-8' });
-          const blobUrl = URL.createObjectURL(textBlob);
-
           state.sessionFiles.unshift({
             id: `txt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            name: `Snippet (${data.text.slice(0, 24).replace(/\n/g, ' ')}${data.text.length > 24 ? '...' : ''}).txt`,
+            name: `Note: ${data.text.slice(0, 28).replace(/\n/g, ' ')}${data.text.length > 28 ? '...' : ''}`,
             size: textBlob.size,
             type: 'text/plain',
-            blobUrl,
+            blobUrl: URL.createObjectURL(textBlob),
             blob: textBlob,
             textContent: data.text,
             isSnippet: true,
@@ -1166,22 +1366,17 @@
           });
 
           renderSessionFiles();
-          showToast(`New message from ${peerEntry ? peerEntry.nickname : 'Peer'}`, 'success');
+          showToast(`New note from ${peerEntry ? peerEntry.nickname : 'Peer'}`, 'success');
           break;
         }
       }
     }
 
-    /**
-     * Handles incoming binary frames:
-     * Frame layout: [36-byte ASCII transferId] + [raw file chunk bytes]
-     */
-    function handleBinaryChunk(conn, rawBuffer) {
+    function handleBinaryChunk(rawBuffer) {
       const uint8 = rawBuffer instanceof Uint8Array ? rawBuffer : new Uint8Array(rawBuffer);
       if (uint8.byteLength <= 36) return;
 
-      const idBytes = uint8.subarray(0, 36);
-      const transferId = new TextDecoder().decode(idBytes);
+      const transferId = new TextDecoder().decode(uint8.subarray(0, 36));
       const payload = uint8.subarray(36);
 
       const transfer = state.incomingBuffers.get(transferId);
@@ -1194,35 +1389,32 @@
       const speedMBs = (transfer.receivedBytes / (1024 * 1024)) / elapsedSec;
       const pct = Math.min(100, Math.round((transfer.receivedBytes / transfer.meta.size) * 100));
 
-      renderTransferProgress(transferId, transfer.meta.name, pct, transfer.meta.size, 'Receiving', speedMBs);
+      renderTransferProgress(transferId, transfer.meta.name, pct, 'Receiving', speedMBs);
     }
 
-    /**
-     * Streams selected files to all connected peers using 64KB chunks with flow control.
-     */
     async function handleFileSelection(fileList) {
       if (!fileList || fileList.length === 0) return;
 
       const activeTargets = getActiveTargets();
       if (activeTargets.length === 0) {
-        showToast('Connect to a device first (scan QR or enter Room Code).', 'error');
+        showToast('Connect to a device first on the Connect tab.', 'error');
+        if (window.innerWidth < 1024) switchMobileTab('connect');
         return;
       }
 
+      await requestScreenWakeLock();
       for (const file of Array.from(fileList)) {
         await streamFileToPeers(file, activeTargets);
       }
+      releaseScreenWakeLock();
 
-      // Reset file input so selecting the same file again works
       document.getElementById('file-input').value = '';
     }
 
     function getActiveTargets() {
       const targets = [];
       state.connections.forEach((entry) => {
-        if (entry.conn && entry.conn.open) {
-          targets.push(entry.conn);
-        }
+        if (entry.conn && entry.conn.open) targets.push(entry.conn);
       });
       if (state.offlineDc && state.offlineDc.readyState === 'open') {
         targets.push(state.offlineDc);
@@ -1235,7 +1427,6 @@
       const idBytes = new TextEncoder().encode(transferId);
       const startTime = performance.now();
 
-      // 1. Broadcast metadata header
       const metaMsg = {
         type: 'file-meta',
         transferId,
@@ -1245,15 +1436,13 @@
       };
 
       targets.forEach((t) => sendToTarget(t, metaMsg));
-      renderTransferProgress(transferId, file.name, 0, file.size, 'Sending', 0);
+      renderTransferProgress(transferId, file.name, 0, 'Sending', 0);
 
-      // 2. Stream file slices sequentially with DataChannel buffer backpressure control
       let offset = 0;
       while (offset < file.size) {
         const slice = file.slice(offset, offset + CHUNK_SIZE);
         const arrayBuf = await slice.arrayBuffer();
 
-        // Prepend 36-byte transferId
         const frame = new Uint8Array(36 + arrayBuf.byteLength);
         frame.set(idBytes, 0);
         frame.set(new Uint8Array(arrayBuf), 36);
@@ -1268,21 +1457,18 @@
         const speedMBs = (offset / (1024 * 1024)) / elapsedSec;
         const pct = Math.min(100, Math.round((offset / file.size) * 100));
 
-        renderTransferProgress(transferId, file.name, pct, file.size, 'Sending', speedMBs);
+        renderTransferProgress(transferId, file.name, pct, 'Sending', speedMBs);
       }
 
-      // 3. Send completion signal
       targets.forEach((t) => sendToTarget(t, { type: 'file-end', transferId }));
       removeTransferProgress(transferId);
 
-      // Add to local sender's session history so sender can also preview/verify
-      const blobUrl = URL.createObjectURL(file);
       const sentItem = {
         id: transferId,
         name: file.name,
         size: file.size,
         type: file.type || guessMimeType(file.name),
-        blobUrl,
+        blobUrl: URL.createObjectURL(file),
         blob: file,
         sender: 'You',
         direction: 'sent',
@@ -1305,10 +1491,8 @@
         if (payload instanceof ArrayBuffer || ArrayBuffer.isView(payload)) {
           target.send(payload);
         } else if (target.readyState === 'open') {
-          // Raw RTCDataChannel (Offline Mode)
           target.send(JSON.stringify(payload));
         } else {
-          // PeerJS DataConnection
           target.send(payload);
         }
       }
@@ -1317,7 +1501,7 @@
     function waitForDataChannelDrain(target) {
       const dc = target.dataChannel || target;
       if (!dc || typeof dc.bufferedAmount !== 'number') return Promise.resolve();
-      if (dc.bufferedAmount < 1024 * 1024) return Promise.resolve(); // Under 1MB buffer
+      if (dc.bufferedAmount < 1024 * 1024) return Promise.resolve();
 
       return new Promise((resolve) => {
         const check = setInterval(() => {
@@ -1336,7 +1520,8 @@
 
       const targets = getActiveTargets();
       if (targets.length === 0) {
-        showToast('Connect to a device first to send text.', 'error');
+        showToast('Connect to a device first.', 'error');
+        if (window.innerWidth < 1024) switchMobileTab('connect');
         return;
       }
 
@@ -1345,7 +1530,7 @@
       const textBlob = new Blob([text], { type: 'text/plain;charset=utf-8' });
       state.sessionFiles.unshift({
         id: `txt-${Date.now()}`,
-        name: `Snippet (${text.slice(0, 24).replace(/\n/g, ' ')}${text.length > 24 ? '...' : ''}).txt`,
+        name: `Note: ${text.slice(0, 28).replace(/\n/g, ' ')}${text.length > 28 ? '...' : ''}`,
         size: textBlob.size,
         type: 'text/plain',
         blobUrl: URL.createObjectURL(textBlob),
@@ -1359,28 +1544,28 @@
 
       input.value = '';
       renderSessionFiles();
-      showToast('Snippet sent!', 'success');
+      showToast('Note sent!', 'success');
     }
 
     // =========================================================================
-    // 4. UI RENDERING: PEERS, PROGRESS BARS, FILE LIST & MEDIA PREVIEWER
+    // 4. UI RENDERING: HEADER STATUS, PEERS, ADAPTIVE FILE CARDS & PREVIEW
     // =========================================================================
     function updateConnectionBadge(text, color) {
-      const pill = document.getElementById('connection-status-pill');
-      const dot = document.getElementById('status-dot');
-      const label = document.getElementById('status-text');
+      const pill = document.getElementById('header-status-pill');
+      const dot = document.getElementById('header-status-dot');
+      const label = document.getElementById('header-status-text');
       label.textContent = text;
 
-      dot.className = 'w-2 h-2 rounded-full ';
+      dot.className = 'w-2 h-2 rounded-full shrink-0 ';
       if (color === 'emerald') {
         dot.classList.add('bg-emerald-400');
-        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/30';
+        pill.className = 'min-h-[36px] sm:min-h-[38px] inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 active:scale-95 transition';
       } else if (color === 'cyan') {
         dot.classList.add('bg-cyan-400', 'animate-pulse');
-        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-cyan-500/10 text-cyan-300 border border-cyan-500/30';
+        pill.className = 'min-h-[36px] sm:min-h-[38px] inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 active:scale-95 transition';
       } else {
         dot.classList.add('bg-amber-400', 'animate-pulse');
-        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700';
+        pill.className = 'min-h-[36px] sm:min-h-[38px] inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-zinc-900 border border-zinc-800 text-zinc-300 active:scale-95 transition';
       }
     }
 
@@ -1388,24 +1573,26 @@
       const section = document.getElementById('connected-peers-section');
       const list = document.getElementById('connected-peers-list');
       const countBadge = document.getElementById('peer-count-badge');
-      const sasBadge = document.getElementById('sas-security-badge');
+      const sasStatus = document.getElementById('sas-status-tag');
 
       const totalActive = state.connections.size + (state.offlineDc && state.offlineDc.readyState === 'open' ? 1 : 0);
 
       if (totalActive === 0) {
         section.classList.add('hidden');
-        sasBadge.classList.add('hidden');
-        sasBadge.classList.remove('flex');
-        updateConnectionBadge('Ready to Pair', 'cyan');
+        updateConnectionBadge('Waiting', 'cyan');
         document.getElementById('network-route-label').textContent = 'Waiting for peer';
-        document.getElementById('network-route-label').className = 'text-zinc-200 font-mono';
+        document.getElementById('network-route-label').className = 'font-mono text-zinc-200 text-right truncate';
+        document.getElementById('sas-emojis').textContent = '🔒 • • •';
+        document.getElementById('sas-pin').textContent = '#----';
+        sasStatus.textContent = 'Pair to verify';
+        sasStatus.className = 'font-mono text-[11px] text-zinc-500';
         return;
       }
 
       section.classList.remove('hidden');
       section.classList.add('flex');
-      countBadge.textContent = `${totalActive} Connected`;
-      updateConnectionBadge('Paired P2P', 'emerald');
+      countBadge.textContent = `${totalActive} Active`;
+      updateConnectionBadge(`Paired (${totalActive})`, 'emerald');
 
       list.innerHTML = '';
       let firstPeerId = null;
@@ -1414,19 +1601,19 @@
         if (!firstPeerId) firstPeerId = peerId;
         const shortRoom = peerId.replace('hallway-p2p-', '');
         const item = document.createElement('div');
-        item.className = 'flex items-center justify-between p-2.5 rounded-xl bg-zinc-900/90 border border-emerald-500/25';
+        item.className = 'flex items-center justify-between p-3 rounded-2xl bg-zinc-950/90 border border-emerald-500/25';
         item.innerHTML = `
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
               <i data-lucide="smartphone" class="w-4 h-4"></i>
             </div>
             <div class="min-w-0">
-              <p class="text-xs font-semibold text-white truncate">${escapeHTML(entry.nickname)}</p>
-              <p class="text-[10px] font-mono text-zinc-400">Room ${escapeHTML(shortRoom)}</p>
+              <p class="text-xs sm:text-sm font-bold text-white truncate">${escapeHTML(entry.nickname)}</p>
+              <p class="text-[11px] font-mono text-emerald-400">Room ${escapeHTML(shortRoom)}</p>
             </div>
           </div>
-          <button onclick="disconnectPeer('${peerId}')" class="p-1.5 rounded-lg hover:bg-red-500/15 text-zinc-400 hover:text-red-400 transition cursor-pointer" title="Disconnect">
-            <i data-lucide="x-circle" class="w-4 h-4"></i>
+          <button onclick="disconnectPeer('${peerId}')" class="min-w-[40px] min-h-[40px] rounded-xl hover:bg-red-500/15 text-zinc-400 hover:text-red-400 flex items-center justify-center transition cursor-pointer" title="Disconnect">
+            <i data-lucide="x-circle" class="w-5 h-5"></i>
           </button>
         `;
         list.appendChild(item);
@@ -1434,15 +1621,15 @@
 
       if (state.offlineDc && state.offlineDc.readyState === 'open') {
         const item = document.createElement('div');
-        item.className = 'flex items-center justify-between p-2.5 rounded-xl bg-zinc-900/90 border border-cyan-500/30';
+        item.className = 'flex items-center justify-between p-3 rounded-2xl bg-zinc-950/90 border border-cyan-500/30';
         item.innerHTML = `
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
               <i data-lucide="wifi-off" class="w-4 h-4"></i>
             </div>
             <div>
-              <p class="text-xs font-semibold text-white">Offline Hotspot Peer</p>
-              <p class="text-[10px] font-mono text-cyan-400">Direct Local SDP</p>
+              <p class="text-xs sm:text-sm font-bold text-white">Offline Hotspot Peer</p>
+              <p class="text-[11px] font-mono text-cyan-400">Direct Local SDP</p>
             </div>
           </div>
         `;
@@ -1453,8 +1640,8 @@
         const sas = computeSASFingerprint(state.peer.id, firstPeerId);
         document.getElementById('sas-emojis').textContent = sas.emojis;
         document.getElementById('sas-pin').textContent = sas.pin;
-        sasBadge.classList.remove('hidden');
-        sasBadge.classList.add('flex');
+        sasStatus.textContent = 'Verified Match';
+        sasStatus.className = 'font-mono text-[11px] text-emerald-400';
       }
 
       lucide.createIcons();
@@ -1462,14 +1649,12 @@
 
     function disconnectPeer(peerId) {
       const entry = state.connections.get(peerId);
-      if (entry && entry.conn) {
-        entry.conn.close();
-      }
+      if (entry && entry.conn) entry.conn.close();
       state.connections.delete(peerId);
       updateConnectedPeersUI();
     }
 
-    function renderTransferProgress(id, name, pct, size, directionLabel, speedMBs) {
+    function renderTransferProgress(id, name, pct, directionLabel, speedMBs) {
       const container = document.getElementById('active-transfers-container');
       const list = document.getElementById('active-transfers-list');
       container.classList.remove('hidden');
@@ -1479,17 +1664,17 @@
       if (!row) {
         row = document.createElement('div');
         row.id = `transfer-row-${id}`;
-        row.className = 'p-3 rounded-xl bg-zinc-950/90 border border-zinc-800 flex flex-col gap-1.5';
+        row.className = 'p-3.5 rounded-2xl bg-zinc-950/90 border border-zinc-800 flex flex-col gap-2';
         list.appendChild(row);
       }
 
       const speedText = speedMBs > 0 ? `${speedMBs.toFixed(1)} MB/s` : 'Starting...';
       row.innerHTML = `
-        <div class="flex items-center justify-between text-xs">
-          <span class="font-medium text-zinc-200 truncate max-w-[60%]">${escapeHTML(name)}</span>
-          <span class="font-mono text-[11px] text-cyan-400">${directionLabel} • ${speedText} (${pct}%)</span>
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="font-semibold text-zinc-100 truncate">${escapeHTML(name)}</span>
+          <span class="font-mono text-[11px] text-cyan-400 shrink-0">${directionLabel} • ${speedText} (${pct}%)</span>
         </div>
-        <div class="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+        <div class="w-full h-2 rounded-full bg-zinc-800 overflow-hidden">
           <div class="h-full bg-gradient-to-r from-cyan-400 to-indigo-500 transition-all duration-150" style="width: ${pct}%"></div>
         </div>
       `;
@@ -1504,16 +1689,31 @@
       }
     }
 
+    /**
+     * Renders Adaptive Multi-Line File Cards (Full-width stacked action buttons on mobile,
+     * inline action pills on desktop).
+     */
     function renderSessionFiles() {
       const list = document.getElementById('shared-files-list');
       const emptyState = document.getElementById('empty-files-state');
       const countBadge = document.getElementById('files-count-badge');
+      const mobileNavBadge = document.getElementById('mobile-nav-badge');
       const dlAllBtn = document.getElementById('download-all-btn');
       const clearBtn = document.getElementById('clear-files-btn');
 
-      countBadge.textContent = state.sessionFiles.length;
+      const count = state.sessionFiles.length;
+      countBadge.textContent = count;
 
-      if (state.sessionFiles.length === 0) {
+      if (count > 0) {
+        mobileNavBadge.textContent = count;
+        mobileNavBadge.classList.remove('hidden');
+        mobileNavBadge.classList.add('flex');
+      } else {
+        mobileNavBadge.classList.add('hidden');
+        mobileNavBadge.classList.remove('flex');
+      }
+
+      if (count === 0) {
         emptyState.classList.remove('hidden');
         list.innerHTML = '';
         dlAllBtn.classList.add('hidden');
@@ -1523,31 +1723,29 @@
 
       emptyState.classList.add('hidden');
       dlAllBtn.classList.remove('hidden');
-      dlAllBtn.classList.add('flex');
+      dlAllBtn.classList.add('inline-flex');
       clearBtn.classList.remove('hidden');
-      clearBtn.classList.add('flex');
+      clearBtn.classList.add('inline-flex');
 
       list.innerHTML = '';
       state.sessionFiles.forEach((item) => {
-        const iconName = getIconForMime(item.type, item.name);
+        const badgeStyle = getBadgeStyleForMime(item.type, item.name);
         const canPreview = isPreviewable(item.type, item.name);
         const dirBadge =
           item.direction === 'received'
-            ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[10px] font-medium">From ${escapeHTML(item.sender)}</span>`
-            : `<span class="px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-300 text-[10px] font-medium">Sent by You</span>`;
+            ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold">From ${escapeHTML(item.sender)}</span>`
+            : `<span class="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 text-[11px] font-semibold">Sent</span>`;
 
         const card = document.createElement('div');
-        card.className = 'glass-card rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        card.className = 'file-item-card rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5';
         card.innerHTML = `
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0 text-cyan-400">
-              <i data-lucide="${iconName}" class="w-5 h-5"></i>
+          <div class="flex items-start sm:items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-2xl ${badgeStyle.bg} border ${badgeStyle.border} flex items-center justify-center shrink-0 ${badgeStyle.text}">
+              <i data-lucide="${badgeStyle.icon}" class="w-5 h-5"></i>
             </div>
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2">
-                <p class="text-sm font-medium text-white truncate">${escapeHTML(item.name)}</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2 mt-1">
+              <p class="text-sm font-bold text-white line-clamp-2 break-words leading-snug">${escapeHTML(item.name)}</p>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
                 ${dirBadge}
                 <span class="text-[11px] font-mono text-zinc-400">${formatBytes(item.size)}</span>
                 <span class="text-[11px] text-zinc-500">• ${item.timestamp}</span>
@@ -1555,26 +1753,28 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+          <!-- Adaptive Action Buttons: Equal-width touch targets on mobile, compact on desktop -->
+          <div class="grid grid-cols-2 sm:flex items-center gap-2 shrink-0 w-full sm:w-auto pt-1 sm:pt-0 border-t sm:border-t-0 border-zinc-800/70">
             ${
               item.isSnippet
-                ? `<button onclick="copySnippetText('${item.id}')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium transition cursor-pointer">
-                    <i data-lucide="copy" class="w-3.5 h-3.5 text-cyan-400"></i>
-                    <span>Copy</span>
+                ? `<button onclick="copySnippetText('${item.id}')" class="min-h-[44px] sm:min-h-[38px] px-3.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
+                    <i data-lucide="copy" class="w-4 h-4 text-cyan-400"></i>
+                    <span>Copy Text</span>
                   </button>`
-                : ''
-            }
-            ${
-              canPreview
-                ? `<button onclick="openPreviewModal('${item.id}')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-medium transition cursor-pointer">
-                    <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                : canPreview
+                ? `<button onclick="openPreviewModal('${item.id}')" class="min-h-[44px] sm:min-h-[38px] px-3.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
+                    <i data-lucide="${item.type.startsWith('video/') || item.type.startsWith('audio/') ? 'play' : 'eye'}" class="w-4 h-4"></i>
                     <span>${item.type.startsWith('video/') || item.type.startsWith('audio/') ? 'Play' : 'Preview'}</span>
                   </button>`
-                : ''
+                : `<div class="hidden sm:block"></div>`
             }
-            <a href="${item.blobUrl}" download="${escapeHTML(item.name)}" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-medium transition">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              <span>Save</span>
+            <a
+              href="${item.blobUrl}"
+              download="${escapeHTML(item.name)}"
+              class="${!item.isSnippet && !canPreview ? 'col-span-2' : ''} min-h-[44px] sm:min-h-[38px] px-3.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition"
+            >
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Download</span>
             </a>
           </div>
         `;
@@ -1584,9 +1784,6 @@
       lucide.createIcons();
     }
 
-    /**
-     * Rich Media Preview & Player Modal (Images, Video, Audio, PDF, Code/Text)
-     */
     function openPreviewModal(fileId) {
       const item = state.sessionFiles.find((f) => f.id === fileId);
       if (!item) return;
@@ -1600,7 +1797,7 @@
 
       nameEl.textContent = item.name;
       metaEl.textContent = `${formatBytes(item.size)} • ${item.type}`;
-      iconEl.setAttribute('data-lucide', getIconForMime(item.type, item.name));
+      iconEl.setAttribute('data-lucide', getBadgeStyleForMime(item.type, item.name).icon);
 
       dlBtn.onclick = () => {
         const a = document.createElement('a');
@@ -1615,7 +1812,7 @@
         const img = document.createElement('img');
         img.src = item.blobUrl;
         img.alt = item.name;
-        img.className = 'max-w-full max-h-[72vh] rounded-xl object-contain shadow-2xl';
+        img.className = 'max-w-full max-h-full sm:max-h-[70vh] rounded-2xl object-contain shadow-2xl';
         stage.appendChild(img);
       } else if (item.type.startsWith('video/')) {
         const video = document.createElement('video');
@@ -1623,16 +1820,16 @@
         video.controls = true;
         video.autoplay = true;
         video.playsInline = true;
-        video.className = 'w-full max-h-[72vh] rounded-xl bg-black shadow-2xl';
+        video.className = 'w-full max-h-full sm:max-h-[70vh] rounded-2xl bg-black shadow-2xl';
         stage.appendChild(video);
       } else if (item.type.startsWith('audio/')) {
         const wrapper = document.createElement('div');
-        wrapper.className = 'w-full max-w-md p-6 rounded-2xl bg-zinc-900 border border-zinc-800 flex flex-col items-center gap-4';
+        wrapper.className = 'w-full max-w-md p-6 rounded-3xl bg-zinc-900 border border-zinc-800 flex flex-col items-center gap-4';
         wrapper.innerHTML = `
           <div class="w-16 h-16 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
             <i data-lucide="music" class="w-8 h-8"></i>
           </div>
-          <p class="text-sm font-semibold text-white text-center break-all">${escapeHTML(item.name)}</p>
+          <p class="text-sm font-bold text-white text-center break-all">${escapeHTML(item.name)}</p>
         `;
         const audio = document.createElement('audio');
         audio.src = item.blobUrl;
@@ -1644,12 +1841,11 @@
       } else if (item.type === 'application/pdf' || item.name.toLowerCase().endsWith('.pdf')) {
         const iframe = document.createElement('iframe');
         iframe.src = item.blobUrl;
-        iframe.className = 'w-full h-[72vh] rounded-xl border border-zinc-800 bg-white';
+        iframe.className = 'w-full h-full min-h-[65vh] rounded-2xl border border-zinc-800 bg-white';
         stage.appendChild(iframe);
       } else {
-        // Text / Code / JSON / Markdown viewer
         const pre = document.createElement('pre');
-        pre.className = 'w-full max-h-[72vh] overflow-auto p-4 rounded-xl bg-zinc-900 border border-zinc-800 font-mono text-xs sm:text-sm text-zinc-200 whitespace-pre-wrap break-words';
+        pre.className = 'w-full max-h-full sm:max-h-[68vh] overflow-auto p-4 rounded-2xl bg-zinc-900 border border-zinc-800 font-mono text-xs sm:text-sm text-zinc-200 whitespace-pre-wrap break-words';
         if (item.textContent !== undefined) {
           pre.textContent = item.textContent;
         } else if (item.blob) {
@@ -1668,64 +1864,91 @@
 
     function closePreviewModal() {
       const modal = document.getElementById('preview-modal');
-      const stage = document.getElementById('preview-stage');
-      stage.innerHTML = ''; // Stops any active video/audio playback
+      document.getElementById('preview-stage').innerHTML = '';
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
 
     // =========================================================================
-    // 5. CAMERA QR SCANNER (html5-qrcode)
+    // 5. NATIVE CAMERA QR SCANNER (getUserMedia + jsQR)
     // =========================================================================
-    function openScannerModal() {
+    async function openScannerModal() {
       const modal = document.getElementById('scanner-modal');
+      const video = document.getElementById('qr-video');
+      const canvas = document.getElementById('qr-canvas');
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
       modal.classList.remove('hidden');
       modal.classList.add('flex');
 
-      state.html5QrScanner = new Html5Qrcode('qr-reader');
-      state.html5QrScanner
-        .start(
-          { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 220, height: 220 } },
-          (decodedText) => {
-            closeScannerModal();
-            // Extract ?room=XXXXXX or raw 6-char code
-            let code = decodedText.trim();
-            try {
-              const url = new URL(decodedText);
-              const paramRoom = url.searchParams.get('room');
-              if (paramRoom) code = paramRoom;
-            } catch (e) {
-              // Not a URL, check raw code
-            }
-            code = code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
-            if (code.length === 6) {
-              document.getElementById('join-code-input').value = code;
-              connectToPeerByCode(code);
-            } else {
-              showToast('Invalid Hallway QR code scanned.', 'error');
-            }
-          },
-          () => {}
-        )
-        .catch(() => {
-          showToast('Camera access denied or unavailable on this device.', 'error');
-          closeScannerModal();
+      try {
+        state.scannerStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' },
+          audio: false
         });
+        video.srcObject = state.scannerStream;
+        await video.play();
+
+        const scanFrame = () => {
+          if (!state.scannerStream) return;
+          if (video.readyState === video.HAVE_ENOUGH_DATA) {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const qrResult = jsQR(imageData.data, imageData.width, imageData.height, {
+              inversionAttempts: 'dontInvert'
+            });
+
+            if (qrResult && qrResult.data) {
+              closeScannerModal();
+              handleScannedQRData(qrResult.data);
+              return;
+            }
+          }
+          state.scannerRafId = requestAnimationFrame(scanFrame);
+        };
+        state.scannerRafId = requestAnimationFrame(scanFrame);
+      } catch (err) {
+        closeScannerModal();
+        showToast('Camera permission denied or unavailable.', 'error');
+      }
+    }
+
+    function handleScannedQRData(rawText) {
+      let code = rawText.trim();
+      try {
+        const url = new URL(rawText);
+        const paramRoom = url.searchParams.get('room');
+        if (paramRoom) code = paramRoom;
+      } catch (e) {}
+
+      code = code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+      if (code.length === 6) {
+        document.getElementById('join-code-input').value = code;
+        connectToPeerByCode(code);
+      } else {
+        showToast('Invalid Hallway QR code.', 'error');
+      }
     }
 
     function closeScannerModal() {
       const modal = document.getElementById('scanner-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
-      if (state.html5QrScanner) {
-        state.html5QrScanner.stop().catch(() => {});
-        state.html5QrScanner = null;
+
+      if (state.scannerRafId) {
+        cancelAnimationFrame(state.scannerRafId);
+        state.scannerRafId = null;
+      }
+      if (state.scannerStream) {
+        state.scannerStream.getTracks().forEach((track) => track.stop());
+        state.scannerStream = null;
       }
     }
 
     // =========================================================================
-    // 6. 100% OFFLINE HOTSPOT MANUAL SDP HANDSHAKE (ZERO INTERNET FALLBACK)
+    // 6. 100% OFFLINE HOTSPOT MANUAL SDP HANDSHAKE
     // =========================================================================
     function switchOfflineTab(tab) {
       const hostPanel = document.getElementById('offline-host-panel');
@@ -1736,25 +1959,23 @@
       if (tab === 'host') {
         hostPanel.classList.remove('hidden');
         guestPanel.classList.add('hidden');
-        tabHost.className = 'py-2 rounded-lg text-xs font-semibold bg-zinc-800 text-cyan-300 transition cursor-pointer';
-        tabGuest.className = 'py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition cursor-pointer';
+        tabHost.className = 'min-h-[44px] rounded-lg text-xs font-semibold bg-zinc-800 text-cyan-300 transition cursor-pointer';
+        tabGuest.className = 'min-h-[44px] rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition cursor-pointer';
       } else {
         guestPanel.classList.remove('hidden');
         hostPanel.classList.add('hidden');
-        tabGuest.className = 'py-2 rounded-lg text-xs font-semibold bg-zinc-800 text-cyan-300 transition cursor-pointer';
-        tabHost.className = 'py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition cursor-pointer';
+        tabGuest.className = 'min-h-[44px] rounded-lg text-xs font-semibold bg-zinc-800 text-cyan-300 transition cursor-pointer';
+        tabHost.className = 'min-h-[44px] rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition cursor-pointer';
       }
     }
 
     async function createOfflineOffer() {
-      state.offlinePc = new RTCPeerConnection({ iceServers: [] }); // Pure local LAN ICE
+      state.offlinePc = new RTCPeerConnection({ iceServers: [] });
       state.offlineDc = state.offlinePc.createDataChannel('hallway-offline');
       bindOfflineDataChannel(state.offlineDc);
 
       const offer = await state.offlinePc.createOffer();
       await state.offlinePc.setLocalDescription(offer);
-
-      // Wait briefly for local host ICE candidates to gather
       await waitForIceGathering(state.offlinePc);
 
       const encoded = btoa(JSON.stringify(state.offlinePc.localDescription));
@@ -1766,7 +1987,7 @@
       const qrOut = document.getElementById('offline-qr-output');
       qrOut.innerHTML = '';
       if (encoded.length < 1800) {
-        new QRCode(qrOut, { text: encoded, width: 150, height: 150 });
+        new QRCode(qrOut, { text: encoded, width: 140, height: 140 });
       }
       showToast('Offline Offer generated!', 'success');
     }
@@ -1777,7 +1998,6 @@
         showToast('Paste the Host Offer Code first.', 'error');
         return;
       }
-
       try {
         const offerDesc = JSON.parse(atob(rawOffer));
         state.offlinePc = new RTCPeerConnection({ iceServers: [] });
@@ -1796,23 +2016,22 @@
         const box = document.getElementById('offline-answer-box');
         box.classList.remove('hidden');
         box.classList.add('flex');
-        showToast('Offline Answer generated! Send it back to Host.', 'success');
+        showToast('Answer Code ready! Send back to Host.', 'success');
       } catch (err) {
-        showToast('Invalid Offer Code format.', 'error');
+        showToast('Invalid Offer Code.', 'error');
       }
     }
 
     async function acceptOfflineAnswer() {
       const rawAnswer = document.getElementById('offline-host-answer-input').value.trim();
       if (!rawAnswer || !state.offlinePc) {
-        showToast('Paste the Guest Answer Code first.', 'error');
+        showToast('Paste Guest Answer Code first.', 'error');
         return;
       }
       try {
         const answerDesc = JSON.parse(atob(rawAnswer));
         await state.offlinePc.setRemoteDescription(answerDesc);
-        closeModal('offline-modal');
-        showToast('Offline Hotspot P2P Link Established!', 'success');
+        showToast('Offline Hotspot Link Connected!', 'success');
       } catch (err) {
         showToast('Invalid Answer Code.', 'error');
       }
@@ -1821,19 +2040,18 @@
     function bindOfflineDataChannel(dc) {
       dc.binaryType = 'arraybuffer';
       dc.onopen = () => {
-        closeModal('offline-modal');
         updateConnectedPeersUI();
         document.getElementById('network-route-label').textContent = 'Offline Hotspot Direct';
-        document.getElementById('network-route-label').className = 'text-emerald-400 font-mono';
-        showToast('Offline Hotspot P2P Connected!', 'success');
+        document.getElementById('network-route-label').className = 'font-mono text-emerald-400 text-right truncate';
+        showToast('Offline Hotspot Connected!', 'success');
+        if (window.innerWidth < 1024) switchMobileTab('transfer');
       };
       dc.onmessage = (e) => {
         if (e.data instanceof ArrayBuffer) {
-          handleBinaryChunk({ peer: 'offline-peer' }, e.data);
+          handleBinaryChunk(e.data);
         } else {
           try {
-            const parsed = JSON.parse(e.data);
-            handleIncomingData({ peer: 'offline-peer', send: (d) => dc.send(JSON.stringify(d)) }, parsed);
+            handleIncomingData({ peer: 'offline-peer', send: (d) => dc.send(JSON.stringify(d)) }, JSON.parse(e.data));
           } catch (err) {}
         }
       };
@@ -1857,7 +2075,7 @@
     }
 
     // =========================================================================
-    // 7. HELPER UTILITIES, CLIPBOARD, DRAG & DROP, LOCALSTORAGE HISTORY
+    // 7. UTILITIES: DRAG/DROP, NATIVE SHARE, CLIPBOARD, LOCALSTORAGE, MIME
     // =========================================================================
     function setupDragAndDrop() {
       const zone = document.getElementById('drop-zone');
@@ -1886,9 +2104,7 @@
 
     function setupClipboardPaste() {
       window.addEventListener('paste', (e) => {
-        if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
-          return;
-        }
+        if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
         if (e.clipboardData && e.clipboardData.files && e.clipboardData.files.length > 0) {
           e.preventDefault();
           handleFileSelection(e.clipboardData.files);
@@ -1901,7 +2117,7 @@
         const text = await navigator.clipboard.readText();
         document.getElementById('quick-text-input').value = text;
       } catch (e) {
-        showToast('Press Ctrl+V / Cmd+V inside the text box to paste.', 'info');
+        showToast('Tap inside the text field and press Paste.', 'info');
       }
     }
 
@@ -1909,15 +2125,27 @@
       copyToClipboard(state.roomCode, `Room Code ${state.roomCode} copied!`);
     }
 
-    function copyShareLink() {
+    async function shareRoomLink() {
       const joinUrl = `${window.location.origin}${window.location.pathname}?room=${state.roomCode}`;
-      copyToClipboard(joinUrl, 'Direct join link copied!');
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'Join my Hallway Room',
+            text: `Connect to my device on Hallway (Code: ${state.roomCode})`,
+            url: joinUrl
+          });
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+      copyToClipboard(joinUrl, 'Invite link copied to clipboard!');
     }
 
     function copySnippetText(id) {
       const item = state.sessionFiles.find((f) => f.id === id);
       if (item && item.textContent) {
-        copyToClipboard(item.textContent, 'Snippet copied to clipboard!');
+        copyToClipboard(item.textContent, 'Text copied to clipboard!');
       }
     }
 
@@ -1960,7 +2188,7 @@
 
       list.forEach((code) => {
         const btn = document.createElement('button');
-        btn.className = 'px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 font-mono text-xs text-zinc-300 hover:text-cyan-300 transition cursor-pointer';
+        btn.className = 'min-h-[38px] px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 font-mono text-xs font-semibold text-zinc-300 hover:text-cyan-300 active:scale-95 transition cursor-pointer';
         btn.textContent = code;
         btn.onclick = () => {
           document.getElementById('join-code-input').value = code;
@@ -1994,20 +2222,19 @@
       renderSessionFiles();
     }
 
-    // Custom Input Modals (Nickname & PIN)
     function editNickname() {
       openInputModal(
         'Device Nickname',
-        'Choose how your device appears to nearby peers.',
+        'Choose how your device appears when paired.',
         state.nickname,
-        'e.g. MacBook Pro',
+        'e.g. iPhone 16 Pro',
         (val) => {
           const clean = val.trim().slice(0, 28);
           if (clean) {
             state.nickname = clean;
             localStorage.setItem(STORAGE_KEYS.NICKNAME, clean);
             document.getElementById('my-nickname-display').textContent = clean;
-            showToast('Nickname updated!', 'success');
+            showToast('Device name updated!', 'success');
           }
         }
       );
@@ -2016,7 +2243,7 @@
     function toggleRoomPinModal() {
       openInputModal(
         'Room Security PIN',
-        'Set a 4-digit PIN to require approval before peers can send or receive files (leave blank to disable).',
+        'Set a 4-digit PIN to lock your room (leave blank to disable).',
         state.roomPin,
         'e.g. 4829',
         (val) => {
@@ -2032,7 +2259,7 @@
     function promptForRemotePin(conn, remoteName) {
       openInputModal(
         `PIN Required for ${remoteName}`,
-        'Enter the Room Security PIN displayed on the host device.',
+        'Enter the Room Security PIN shown on the host device.',
         '',
         'Enter PIN',
         (val) => {
@@ -2065,7 +2292,7 @@
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      setTimeout(() => field.focus(), 50);
+      setTimeout(() => field.focus(), 60);
     }
 
     function openModal(id) {
@@ -2092,7 +2319,7 @@
         error: 'border-red-500/40 bg-zinc-900/95 text-red-300',
         info: 'border-cyan-500/40 bg-zinc-900/95 text-cyan-200'
       };
-      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl backdrop-blur-md text-xs font-medium flex items-center justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl text-xs font-semibold flex items-center justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
       toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
       container.appendChild(toast);
 
@@ -2100,7 +2327,7 @@
         toast.style.opacity = '0';
         toast.style.transform = 'translateY(8px)';
         setTimeout(() => toast.remove(), 300);
-      }, 3400);
+      }, 3200);
     }
 
     function formatBytes(bytes) {
@@ -2170,14 +2397,26 @@
       );
     }
 
-    function getIconForMime(mime, name) {
-      if (mime.startsWith('image/')) return 'image';
-      if (mime.startsWith('video/')) return 'film';
-      if (mime.startsWith('audio/')) return 'music';
-      if (mime === 'application/pdf' || name.toLowerCase().endsWith('.pdf')) return 'file-text';
-      if (isTextOrCodeFile(name, mime)) return 'file-code';
-      if (/\.(zip|rar|7z|tar|gz)$/i.test(name)) return 'archive';
-      return 'file';
+    function getBadgeStyleForMime(mime, name) {
+      if (mime.startsWith('image/')) {
+        return { icon: 'image', bg: 'bg-sky-500/15', border: 'border-sky-500/30', text: 'text-sky-400' };
+      }
+      if (mime.startsWith('video/')) {
+        return { icon: 'film', bg: 'bg-purple-500/15', border: 'border-purple-500/30', text: 'text-purple-400' };
+      }
+      if (mime.startsWith('audio/')) {
+        return { icon: 'music', bg: 'bg-pink-500/15', border: 'border-pink-500/30', text: 'text-pink-400' };
+      }
+      if (mime === 'application/pdf' || name.toLowerCase().endsWith('.pdf')) {
+        return { icon: 'file-text', bg: 'bg-rose-500/15', border: 'border-rose-500/30', text: 'text-rose-400' };
+      }
+      if (isTextOrCodeFile(name, mime)) {
+        return { icon: 'file-code', bg: 'bg-amber-500/15', border: 'border-amber-500/30', text: 'text-amber-400' };
+      }
+      if (/\.(zip|rar|7z|tar|gz)$/i.test(name)) {
+        return { icon: 'archive', bg: 'bg-emerald-500/15', border: 'border-emerald-500/30', text: 'text-emerald-400' };
+      }
+      return { icon: 'file', bg: 'bg-cyan-500/15', border: 'border-cyan-500/30', text: 'text-cyan-400' };
     }
   </script>
 </body>
